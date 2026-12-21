@@ -1,0 +1,37 @@
+[Unit]
+Description=Space Coast framebuffer display
+After=systemd-user-sessions.service
+StartLimitIntervalSec=0
+
+[Service]
+User=launchlite
+SupplementaryGroups=video
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+StateDirectory=launch-lite
+StateDirectoryMode=0700
+UMask=0077
+WorkingDirectory=/opt/launch-lite
+Environment=DISPLAY_CACHE=/var/lib/launch-lite
+EnvironmentFile=-/etc/default/launch-lite
+TTYPath=/dev/tty7
+StandardInput=tty-force
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+ExecStartPre=+/usr/bin/chvt 7
+ExecStartPre=-+/bin/sh -c 'setterm --term linux --blank 0 --cursor off </dev/tty7 >/dev/tty7'
+ExecStart=/usr/bin/python3 -B display.py $MODE
+ExecStopPost=-+/usr/bin/chvt 1
+Restart=always
+RestartSec=8
+WatchdogSec=45s
+NotifyAccess=main
+LimitCORE=0
+StandardOutput=journal
+StandardError=journal
+LogRateLimitIntervalSec=1h
+LogRateLimitBurst=12
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

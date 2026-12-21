@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Launch dashboard</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#75f5d0;--soft:#b6cbe0}
+body{margin:0;background:#050d1c;color:#f6faff;font:16px Arial,"Liberation Sans",sans-serif;min-height:100svh;display:grid;place-items:center}
+main{background:#091629;width:min(100%,178svh);min-width:0;font-size:min(2vw,3.42svh);font-variant-numeric:tabular-nums}
+header,.line,.row,#weather,#timer{display:flex;align-items:center}
+header{padding:0 1.5em 0 1em;height:3.3em;gap:.7em;border-bottom:1px solid #263950}
+a{color:inherit}
+#logo{display:grid;place-items:center;height:2.8em;width:2.8em;border-radius:50%;flex:none}
+#logo:hover,#logo:focus-visible{background:#1d4658}
+#logo svg{width:2.25em}
+h1,strong,#badge,#reason b{text-transform:uppercase}
+h1{font-size:1.13em;letter-spacing:.055em;margin:0;flex:1}
+#source{font-size:.88em;color:#ffcc86}.night #source{color:#b98145}#clock{border-left:1px solid #39536c;padding-left:.9em}
+header:has(#source:empty) #clock{border:0;padding-left:0}
+#hero{padding:1em 1.5em;height:14.2em;overflow:hidden;background:#08162b url('/sky.png') right bottom/auto 100% no-repeat}
+.line{gap:.75em;height:1.4em}
+strong{font-size:.82em;letter-spacing:.095em;color:var(--soft)}
+#badge{font-size:.78em;padding:.25em .7em;border-radius:.3em;color:#a6d8ff;background:#173757}
+#badge:empty,#direction:empty,[hidden]{display:none!important}
+#badge.go{color:var(--mint);background:#10423e}
+#direction{font-size:.94em;font-weight:700}#needle{display:inline-block;color:var(--mint);font-size:1.2em;margin-right:.5em}
+h1,h2,#meta,#window,.row>*,#reason,#place{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h2{margin:.14em 0 .04em;max-width:74%;font-size:2em;line-height:1.15}
+#meta{color:#d1e0ef;font-size:1.06em;max-width:72%}
+#timer{height:5.75em;font-weight:700;color:var(--mint);gap:.9em}
+#timer div{text-align:center;min-width:5em}
+#timer b{font-size:4.15em;letter-spacing:-.03em;line-height:1.03}
+#timer small{display:block;font-size:.71em;letter-spacing:.11em;color:#c0d4e6}
+#timer i{font-size:2.5em;margin-bottom:.5em;color:#508197;font-style:normal}
+#timer em{font-size:2.15em;font-style:normal}
+#meta b,.row b.flag,#phase.final{color:#ffcc86}
+#timer.final{gap:1.3em}
+#timer.final:before{content:"T−";font-size:3.5em;color:var(--soft)}
+#timer.final b{font-size:6em;line-height:.81}
+#timer.final i{font-size:3em;margin-bottom:.35em}
+#window{max-width:78%;margin-top:.28em}
+#weather{min-height:4.55em;gap:1em;padding:.6em 1.5em .6em 1.2em;--tone:#c1d0df;--strip:#192c43;background:var(--strip);color:var(--tone);border-left:.32em solid}
+#weather.Likely{--tone:#68f5ac;--strip:#0b322f}
+#weather.Maybe{--tone:#ffda64;--strip:#342f21}
+#weather.Unlikely{--tone:#ff868d;--strip:#391e2d}
+#weather svg{width:2.7em;flex:none}#weather div{min-width:0}
+#place{display:block;color:#d6e1e9}
+#reason{margin-top:.22em;font-size:1.15em;color:white}
+#reason b{color:var(--tone)}
+#credit,small{font-size:.82em;color:var(--soft)}
+#credit{text-align:right;margin-left:auto;flex:none}#credit a{text-decoration:none}#credit small{display:block;font-size:1em;margin-top:.25em}
+#also{padding:.35em 1.5em .45em}
+#also .line{justify-content:space-between;height:1.6em}
+.row{height:2.32em;border-top:1px solid #263950;gap:.8em}
+.row b{width:42%}.row span{color:#c0d0e3;font-size:.93em;flex:1}.row time{font-weight:bold}
+.compact #weather{min-height:1.8em;padding:.25em 1.5em}
+.compact #weather svg,.compact #reason,.compact #wxAge{display:none}
+.compact #place{text-transform:none;font-size:.94em;letter-spacing:normal}
+@media(min-aspect-ratio: 5/4){
+.compact #weather:not([hidden])+#also .row{height:1.86em}
+}
+@media(max-aspect-ratio: 5/4){
+body{display:block;background:#091629}
+main{width:100%;font-size:clamp(13px,3.6vw,21px)}
+header{height:auto;min-height:4.8em;padding:.6em .8em;display:grid;grid-template-columns:auto 1fr auto;gap:.1em .5em}
+#logo{grid-row:1/3}h1{grid-column:2/4;font-size:1.12em}#clock{font-size:.9em}
+#hero,.noWeather #hero{padding:1.2em;height:auto;background-size:100% 100%,auto 44%;background-position:center,right top;background-image:linear-gradient(#07152b00 5%,#08162b 48%),url('/sky.png')}
+.line{gap:.45em}#direction{font-size:.77em}
+h2{font-size:1.85em;margin:.65em 0 .2em;white-space:normal;overflow-wrap:anywhere}
+#meta{white-space:normal;line-height:1.4;max-width:70%}
+#timer,.noWeather #timer{transform:none;margin:1.6em 0 1em;justify-content:space-between;gap:0}
+#timer div{min-width:0}#timer b{font-size:min(11vw,4.9em)}#timer i{font-size:1.8em}
+#timer.final{gap:0}#timer.final b{font-size:clamp(3em,18vw,6em)}#timer.final:before{font-size:2.5em}
+#window{max-width:100%;white-space:normal;line-height:1.5}
+#weather{padding:1em;flex-wrap:wrap;gap:.5em}#weather svg{display:none}
+#place,#reason{white-space:normal;line-height:1.5}#credit{width:100%;display:flex;gap:.8em;align-items:baseline}
+#also{padding:1.2em}.row{height:auto;display:grid;grid-template-columns:1fr auto;padding:1em 0;gap:.5em}
+.row b{width:auto;grid-column:1/3;white-space:normal}.row span{white-space:normal}
+}
+html,body.night{background:#000}
+body:not(.ready) main{filter:brightness(.08)}
+.night main{background:#080604;--mint:#ed9b42;--soft:#a37549;color:#cf965b;filter:brightness(var(--level))}
+.night #hero{background-color:#080604;background-image:url('/night-sky.png')}
+.night #logo svg{stroke:var(--mint)}.night #logo circle:last-child{fill:#cf965b}
+.night #logo:hover,.night #logo:focus-visible{background:#311e0c}
+.night header,.night .row,.night #clock{border-color:#352313}
+.night #badge{color:#d69b60;background:#2c1b0b}
+.night #badge.go{color:var(--mint);background:#311e0c}
+.night #meta,.night #place,.night .row span{color:#b6834f}
+.night #reason{color:#cf965b}
+.night #meta b,.night .row b.flag,.night #phase.final{color:#b98145}
+.night #timer small{color:var(--soft)}.night #timer i{color:#805128}
+.night #weather{--tone:#b6834f;--strip:#191009}
+.night #weather.Likely{--tone:#da903d;--strip:#1b1108}
+.night #weather.Maybe{--tone:#e6af61;--strip:#231806}
+.night #weather.Unlikely{--tone:#e67749;--strip:#270d07}
+@media(max-aspect-ratio:5/4){
+.night #hero{background-image:linear-gradient(#08060400 5%,#080604 48%),url('/night-sky.png')}
+}
+</style>
+<main>
+<header>
+<a id="logo" href="/settings/" aria-label="Open display settings" title="Display settings">
+<svg viewBox="0 0 35 32" fill="none" aria-hidden="true" stroke="#75f5d0" stroke-width="2">
+<circle cx="17" cy="16" r="11"/><ellipse cx="17" cy="16" rx="18" ry="5" transform="rotate(-36 17 16)"/><circle cx="29" cy="6" r="3" stroke="none" fill="white"/></svg></a>
+<h1 id="title">Launch display</h1><span id="source"></span><b id="clock"></b>
+</header>
+<section id="hero">
+<div class="line"><strong id="phase">Next launch</strong><b id="badge"></b><span id="direction"></span></div>
+<h2 id="mission">Loading schedule</h2>
+<div id="meta"></div><div id="timer"></div><div id="window"></div>
+</section>
+<section id="weather" hidden>
+<svg viewBox="0 0 48 48" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" fill="none" aria-hidden="true">
+<circle cx="19" cy="18" r="8"/><path d="M19 3v3M4 18h3M31 18h3M8 7l2 2M28 9l2-2M8 29l2-2"/>
+<path fill="var(--strip)" d="M16 39a7 7 0 0 1 0-14 11 11 0 0 1 21 1 6.5 6.5 0 1 1 0 13Z"/></svg>
+<div><strong id="place"></strong><div id="reason"></div></div>
+<div id="credit"><a href="https://open-meteo.com/" rel="noreferrer">Open-Meteo.com</a><small id="wxAge"></small></div>
+</section>
+<section id="also"><div class="line"><strong>Also upcoming</strong><small id="zone"></small></div>
+<div id="rows"></div></section>
+</main>
+<script>
+const el=id=>document.getElementById(id),put=(id,s)=>{el(id).textContent=s}
+let data,received,day,hour,zone,lastState,next,loading=false
+const age=(now,at)=>Math.max(0,Math.floor((now-at)/60))+'m ago'
+function schedule(e){
+ const {target:t,start:a,end:b}=e
+ if(!t||e.held)return ''
+ if(!a||!b||b<=a)return day(t)+' · Target: '+hour(t)
+ const stamp=x=>(day(a)!==day(x)?day(x)+' ':'')+hour(x)+(zone(a)!==zone(b)?' '+zone(x):'')
+ return day(a)+' · Window: '+stamp(a)+' – '+stamp(b)+(a!==t?' · Timer to target: '+stamp(t):'')
+}
+function render(d){
+ const e=d.rows[0]||{}
+ function format(options){
+  const fmt=new Intl.DateTimeFormat('en-US',{timeZone:d.zone,...options})
+  return t=>fmt.format(1000*t)
+ }
+ day=format({month:'short',day:'numeric'})
+ hour=format({hour:'numeric',minute:'2-digit',hourCycle:d.hour24?'h23':'h12'})
+ const z=new Intl.DateTimeFormat('en-US',{timeZone:d.zone,timeZoneName:'short'})
+ zone=t=>z.formatToParts(t*1000).find(p=>p.type==='timeZoneName').value
+ document.title=d.title;put('title',d.title);put('zone',d.zone.replaceAll('_',' '))
+ put('badge',e.status||'');put('mission',e.name||'Launch schedule')
+ put('meta',e.name?[e.rocket,e.facility,e.pad].join(' · '):'Selected launch sites')
+ if(d.badges?.[0]){
+  const flag=document.createElement('b');flag.textContent=d.badges[0]+' / ';el('meta').prepend(flag)
+ }
+ put('window',schedule(e))
+ put('direction',d.direction||'')
+ if(d.angle!=null){
+  const arrow=document.createElement('span');arrow.id='needle';arrow.textContent='↑'
+  arrow.style.transform='rotate('+d.angle+'deg)';el('direction').prepend(arrow)
+ }
+ el('rows').replaceChildren(...d.rows.slice(1).map((item,index)=>{
+  const row=document.createElement('div');row.className='row'
+  const facility=item.facility.replace('Kennedy Space Center','KSC').replace('Cape Canaveral SFS','CCSFS')
+  for(const [tag,value] of [['b',item.name],['span',facility+' · '+item.pad],['time',item.held?'On hold':item.target?day(item.target)+' · '+hour(item.target):'TBD']]){
+   const node=document.createElement(tag);node.textContent=value;row.append(node)
+  }
+  const flag=d.badges?.[index+1]
+  if(flag){row.firstChild.className='flag';row.firstChild.prepend(flag+' · ')}
+  return row
+ }))
+ el('weather').hidden=!d.show_weather
+ document.querySelector('main').classList.toggle('compact',d.compact)
+ el('credit').hidden=d.compact&&!d.conditions
+ lastState=null;tick()
+}
+function tick(){
+ if(!data)return
+ const d=data,elapsed=(performance.now()-received)/1000,now=d.now+elapsed
+ const remaining=Math.ceil((d.rows[0]?.target||0)-now)
+ const offline=elapsed>65
+ const scheduleStale=d.synced&&(d.state==='Stale schedule'||(d.expires&&now>=d.expires))
+ const state=offline?'Display offline':scheduleStale?'Stale schedule':d.state||(remaining<=0?'Awaiting update':'')
+ put('source',scheduleStale&&d.at?'Stale · '+age(now,d.at):'')
+ put('clock',d.synced?hour(now)+' '+zone(now):'—')
+ put('wxAge',d.visibility&&d.wxAt&&d.synced?(d.wxOffline?'Cached ':'')+age(now,d.wxAt):'')
+ const stale=d.wxExpires&&now>=d.wxExpires
+ const final=!state&&remaining>0&&remaining<=60*(d.approachMinutes??10)
+ const slot=Math.max(0,Math.min(2,Math.floor(now/60)-Math.floor(d.now/60)))
+ const level=offline?Math.min(d.levels?.[slot]||25,25):
+  final&&d.dayOnApproach?0:(d.levels?.[slot]||0)
+ const switchToCurrent=d.padForecast&&remaining<=900
+ const key=state+'|'+stale+'|'+final+'|'+level+'|'+switchToCurrent
+ if(lastState!==key){
+  lastState=key
+  document.body.classList.toggle('night',level>0)
+  document.body.style.setProperty('--level',(level||100)+'%')
+  document.body.classList.add('ready')
+  el('timer').classList.toggle('final',final)
+  el('phase').classList.toggle('final',final)
+  put('phase',final?'Final '+(d.approachMinutes??10)+' min':'Next launch')
+  el('badge').className=d.rows[0]?.status==='Go'&&!state?'go':''
+  const message=document.createElement('em');message.textContent=state
+  if(state)el('timer').replaceChildren(message)
+  else el('timer').innerHTML=['DAYS','HOURS','MINUTES','SECONDS'].slice(final?2:0).map(u=>'<div><b></b><small>'+u+'</small></div>').join('<i>:</i>')
+  let [label,reason]=d.outlook
+  const conditions=state?'':switchToCurrent&&d.conditions?'Pad now · Pending':d.conditions
+  if(offline){label='Unavailable';reason='Waiting for the Pi'}
+  else if(d.visibility&&state==='Awaiting update'){label='Pending';reason='Waiting for a launch time'}
+  else if(d.visibility&&(state==='Stale schedule'||stale&&['Likely','Maybe','Unlikely'].includes(label))){label='Stale';reason='Waiting for an update'}
+  put('place',conditions||[d.place,'Viewing outlook'].filter(Boolean).join(' / '))
+  if(d.compact)put('place',[conditions,(offline||d.visibility||!conditions)&&reason].filter(Boolean).join(' · ')||'Pad weather unavailable')
+  el('weather').className=label
+  const b=document.createElement('b');b.textContent=label
+  el('reason').replaceChildren(b,' · '+reason)
+ }
+ if(state)return
+ const values=[Math.floor(remaining/86400),Math.floor(remaining/3600)%24,Math.floor(remaining/60)%60,remaining%60]
+ const digits=final?[Math.floor(remaining/60),remaining%60]:values
+ el('timer').querySelectorAll('b').forEach((n,i)=>n.textContent=String(digits[i]).padStart(2,'0'))
+}
+async function refresh(){
+ if(loading)return
+ loading=true;clearTimeout(next)
+ try{
+  const r=await fetch('/display/data',{headers:{'X-Session':localStorage.getItem('pair')||''},signal:AbortSignal.timeout(6000)})
+  if(r.status===404){location.replace('/settings/');return}
+  if(!r.ok)throw Error()
+  data=await r.json();received=performance.now();render(data)
+ }catch{if(!data)put('mission','Waiting for the Pi')}
+ finally{loading=false;next=setTimeout(refresh,30000)}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+setInterval(tick,1000);refresh()
+</script></html>
