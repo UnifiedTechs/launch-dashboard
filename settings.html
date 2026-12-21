@@ -40,9 +40,77 @@ progress::-webkit-progress-bar{background:#2a425c}progress::-webkit-progress-val
 footer:has(#reloadSettings:not([hidden])){flex-wrap:wrap}
 footer:has(#reloadSettings:not([hidden])) #msg{width:100%;text-align:center}
 #reloadSettings{font-size:14px;background:#ffdaaa}
+html{scroll-padding-bottom:150px}
+body{background:radial-gradient(ellipse at 50% 0,#112a43 0,transparent 600px),#071322}
+main{max-width:790px;padding-bottom:165px}
+header{font-size:12px}.version{font-size:11px;letter-spacing:0;text-transform:none;color:#b6cadf;border:1px solid #40576e;padding:1px 7px;border-radius:12px}
+h1{font-size:clamp(24px,5vw,35px);line-height:1.1;margin:0}
+main>.row{margin:18px 0;justify-content:space-between}
+#strip{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;color:#d2e1ee;font-weight:600;font-size:14px;margin-bottom:20px;padding:12px 16px;background:#08172bcc;border-radius:12px;border:1px solid #283e58;font-variant-numeric:tabular-nums}
+#online{color:#75f5d0}#online:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:8px}
+#online.warn,#usage.warn{color:#ffc17d}
+#cpu{font-size:inherit}
+#alerts{margin:0 0 16px;font-size:14px}
+.panel{background:#102238;border:1px solid #2a415b;border-radius:14px;margin-bottom:10px;overflow-wrap:anywhere}
+.panel[open]{border-color:#46817f}
+.panel>summary{list-style:none;display:grid;grid-template-columns:36px minmax(0,1fr) 12px;align-items:center;gap:14px;padding:15px 20px;cursor:pointer;font-size:17px;font-weight:650;border-radius:13px}
+.panel>summary::-webkit-details-marker{display:none}
+.panel>summary:hover{background:#162d47}
+.panel>summary:after{content:'';width:8px;height:8px;border:solid #9dbbd1;border-width:0 2px 2px 0;transform:rotate(45deg);justify-self:center}
+.panel[open]>summary:after{transform:rotate(225deg);border-color:#75f5d0}
+.panel>summary svg{background:#183a49;color:#79ecd0;padding:7px;width:36px;height:36px;border-radius:10px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.panel small{font-weight:400;line-height:1.45}
+#loginPanel .panel>summary span{color:inherit}
+.panel summary small{margin-top:3px;color:#afc8de;font-size:14px}
+.inside{padding:16px 20px;border-top:1px solid #284259}
+.advanced{margin:26px 0 12px 4px;text-transform:uppercase;letter-spacing:2px;color:#97b4ce;font-size:12px}
+#list{max-height:210px;overscroll-behavior:auto}
+#pi{padding:0;margin-bottom:20px}
+#loginMessage:not(:empty){margin:10px 4px 18px}
+#logout{margin-top:8px}
+#chosenNames{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+#chosenNames span{font-size:13px;border-radius:8px;padding:5px 9px;color:#8deed6;background:#173b43}
+#filter{margin:12px 0}
+#discard{font-weight:600}
+footer{z-index:5;flex-wrap:wrap;box-shadow:0 -10px 32px #030b162b;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+#msg{max-width:330px;overflow-wrap:anywhere}
+#msg:empty{display:none}
+#save:disabled,#discard:disabled{opacity:.55;cursor:default}
+#save{border-color:transparent}
+#msg.saved{color:#8ce4c9}
+:focus-visible{outline:3px solid #8beadf;outline-offset:2px}
+#list input{margin-left:6px}
+@media(max-width:550px){
+#strip{display:grid;grid-template-columns:1fr 1fr;font-size:13px;gap:7px}
+#strip span:nth-child(even){text-align:right}
+.panel>summary{padding:13px 12px;gap:10px;font-size:16px}
+.panel summary small{font-size:13px}
+.inside{padding:14px 12px}
+#back{font-size:13px}
+main>.row>*{flex-basis:auto}
+footer{padding:8px 6px calc(8px + env(safe-area-inset-bottom));gap:6px}
+footer button,footer button.secondary{padding:10px 9px;font-size:14px}
+#msg{width:100%;text-align:center}
+#reloadSettings:not([hidden])~#discard{display:none}
+#save,#discard,#reloadSettings{max-width:48%}
+.meters{grid-template-columns:minmax(0,1fr)}
+#ramValue{font-size:13px}
+#list{max-height:180px}
+#sitesPanel button{padding:9px;font-size:13px}
+}
+#manage>summary{cursor:pointer;font-size:14px;font-weight:650;color:#79ebce;list-style:none;padding:8px 0}
+#manage>summary::-webkit-details-marker{display:none}
+#manage>summary:before{content:'+ ';font-size:17px}
+#manage[open]>summary:before{content:'− '}
+#manage[open]>summary{margin-bottom:8px}
+#sitesPanel .inside{padding-bottom:9px}
+#sitesPanel:not([open]) #sitesPanelInfo{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#discard:disabled{display:none}
+#msg:empty:before{content:""}
+#config:has(#save:disabled):has(#discard:disabled) footer:not(:has(#msg:not(:empty))){display:none}
 </style>
 <main>
-<header><svg width="32" height="28" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="14" r="10"/><ellipse cx="16" cy="14" rx="16" ry="4" transform="rotate(-35 16 14)"/></svg>Launch display</header>
+<header><svg width="32" height="28" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="14" r="10"/><ellipse cx="16" cy="14" rx="16" ry="4" transform="rotate(-35 16 14)"/></svg>Launch display <span class="version">v1.1</span></header>
 <div class="row"><h1>Display settings</h1><a id="back" href="/" style="flex:none">View dashboard ↗</a></div>
 <section id="pair"><h2>Connect to your display</h2>
 <div id="pinLogin" hidden>
@@ -57,53 +125,51 @@ footer:has(#reloadSettings:not([hidden])) #msg{width:100%;text-align:center}
 <button>Sign in</button>
 <small>Forgot your password? The Pi administrator can restore PIN login using SSH.</small></form>
 <p id="notice" role="status">Checking login method…</p></section>
-<section id="loginPanel" hidden>
-<div class="row"><h2>Settings login</h2><button class="secondary" type="button" id="logout">Sign out</button></div>
-<details id="loginDetails"><summary>Login method · <span id="currentMode"></span></summary>
-<form id="access" method="post">
-<p>Controls access to settings on this Pi. The shared web dashboard has its own switch below.</p>
-<label>Sign in using<select id="method"><option value="pin">Display PIN</option><option value="password">Password</option></select></label>
-<label id="currentField" hidden>Current dashboard password<input type="password" id="currentPassword" maxlength="256" autocomplete="current-password"></label>
-<div id="setPassword" hidden>
-<p class="httpNotice">HTTP sends passwords and sessions unencrypted. Someone who can see your network traffic could read them. Use a unique dashboard password on a trusted LAN. Never reuse your Pi or SSH password.</p>
-<label>New dashboard password<input type="password" id="newPassword" minlength="15" maxlength="256" autocomplete="new-password"></label>
-<small>Choose a unique passphrase of at least 15 characters. Keep a copy in your password manager.</small>
-<label>Confirm new password<input type="password" id="confirmPassword" minlength="15" maxlength="256" autocomplete="new-password"></label>
-<label class="check"><input type="checkbox" id="acceptHTTP">I understand this password will travel over unencrypted HTTP.</label>
-</div>
-<small>Changing login signs out other browsers. Save this separately from display settings.</small>
-<button id="changeLogin">Save login method</button></form></details>
-<div id="loginMessage" role="status"></div>
-</section>
 <form id="config" hidden>
 <p id="recovery" class="httpNotice" role="alert" hidden></p>
-<section id="pi">
-<div class="row"><h2>Pi health</h2><span id="cpu">CPU …</span></div>
-<div class="meters">
-<div><label for="processor">CPU usage <b id="loadValue">—</b></label><progress id="processor" max="100" value="0"></progress></div>
-<div><label for="memory">RAM <b id="ramValue">—</b></label><progress id="memory" max="100" value="0"></progress></div>
-</div>
-<p id="tempWarning" role="alert" hidden></p>
-<p id="active" role="status">Checking power and throttling…</p>
-<p id="system"></p>
-<small id="history"></small><small id="checked"></small>
-</section>
-<section><h2>Web dashboard</h2>
-<label class="check"><input type="checkbox" id="dashboard">Enable live dashboard on this network</label>
-<small>Anyone on your local network can view the schedule and weather. Pair this browser to see your town, pad distance and compass. Turning this off keeps HDMI and settings running.</small>
-<p><label>HTTP port<input id="port" type="number" required min="80" max="65535" step="1"></label></p>
-<small>Use 80 for the standard address, or choose an available port from 1024 to 65535. Changing ports opens the new settings address and requires pairing again.</small>
-</section>
-<section><h2>Launch Library API</h2>
-<small>Launch data from The Space Devs · Launch Library 2</small>
-<p id="health" role="status"></p>
-<progress id="budget" aria-label="Requests used in the past hour" max="10" value="0"></progress>
-<p id="checks"></p>
-<details><summary>Requests in the past hour</summary><div id="requests"></div></details>
-<small>Times use this browser’s time zone. The limit applies to this Pi. Weather requests are separate.</small>
-</section>
-<section><h2>Night mode</h2>
-<label class="check"><input type="checkbox" id="night">Use amber colors on the TV and web dashboard</label>
+
+<div id="strip"><span id="online">Checking</span><span id="cpu">CPU …</span><span id="ram">RAM —</span><span id="usage">API —</span></div>
+<div id="alerts" class="httpNotice" role="alert" hidden></div>
+<details class="panel" id="sitesPanel" open>
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13ZM15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg>
+<span>Launch sites<small id="sitesPanelInfo"></small></span></summary>
+<div class="inside"><div id="chosenNames"></div><details id="manage"><summary>Manage launch sites</summary><small>Follow one or more locations from The Space Devs. The catalog includes historical and off-Earth locations. Some have no scheduled flights.</small>
+<input id="filter" type="search" placeholder="Find a site, country or state" aria-label="Filter sites">
+<div class="row"><button type="button" id="selected" class="secondary">Selected only</button><button type="button" class="secondary" id="all">Select all</button><button type="button" class="secondary" id="clear">Clear</button></div>
+<div id="count" aria-live="polite"></div><div id="list"></div></details></div></details>
+<details class="panel" id="locationPanel" >
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></svg>
+<span>Viewing location<small id="locationPanelInfo"></small></span></summary>
+<div class="inside"><small>Find your nearest town or enter approximate coordinates below. Searches go to <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. City data from <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a>.</small>
+<div class="row"><input id="city" placeholder="City or postal code" aria-label="Search for a city"><button type="button" class="secondary" id="find">Find town</button></div>
+<div id="matches"></div>
+<label>Location name<input id="place" maxlength="32" required></label>
+<div class="row"><label>Latitude<input id="lat" type="number" min="-90" max="90" step="any" required></label><label>Longitude<input id="lon" type="number" min="-180" max="180" step="any" required></label></div>
+<p><small>The compass points from your saved location toward the next fixed pad using true north. This is the initial direction to look. The rocket’s flight path can differ. Distances use your saved coordinates. Viewing forecasts send your location rounded to two decimals to Open-Meteo.</small></p></div></details>
+<details class="panel" id="weatherPanel" >
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18a4 4 0 1 1 0-8 7 7 0 0 1 13 1 3.5 3.5 0 1 1-1 7Z"/></svg>
+<span>Weather &amp; visibility<small id="weatherPanelInfo"></small></span></summary>
+<div class="inside"><label class="check"><input type="checkbox" id="weather">Show launch pad weather</label>
+<small>Forecast at launch time until 15 minutes before launch, then current conditions at the pad. No temperature is shown outside forecast coverage. Viewing outlook uses your location and the path to the pad.</small>
+<label class="check"><input type="checkbox" id="visibility">Show launch viewing outlook</label>
+<div id="forecastOptions"><label>Forecast length (days)<input type="number" id="days" min="4" max="16" step="1" required></label>
+<small>4–16 days including today in UTC. Beyond four days, forecasts are preliminary and some weather readings may be unavailable.</small>
+</div><div id="rangeOptions"><div class="row"><label>Viewing outlook range (<span id="rangeUnit">miles</span>)<input type="number" id="radius" required step="any" inputmode="decimal"></label>
+<button type="button" class="secondary" id="resetRange">Restore default</button></div>
+<small>For pads within about <span id="outlookRange"></span>, the outlook checks clouds, fog and rain near you, halfway to the pad and near the pad. Longer ranges leave larger gaps between samples. This setting never hides launches. Switch both weather options off to stop weather requests.</small>
+
+</div><p><small>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. This display converts units and calculates the viewing outlook.</small></p></div></details>
+<details class="panel" id="screenPanel" >
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3zM8 21h8m-4-4v4"/></svg>
+<span>Display preferences<small id="screenPanelInfo"></small></span></summary>
+<div class="inside"><label>Display title<input required maxlength="38" id="title"></label>
+<label>Time zone<select id="zone"></select></label>
+<div class="row"><label>Weather and distance<select id="units"><option value="F">Fahrenheit (°F) and miles</option><option value="C">Celsius (°C) and kilometers</option></select></label>
+<label class="check"><input type="checkbox" id="hour24">24-hour time</label></div></div></details>
+<details class="panel" id="nightPanel" >
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>
+<span>Night mode<small id="nightPanelInfo"></small></span></summary>
+<div class="inside"><label class="check"><input type="checkbox" id="night">Use amber colors on the TV and web dashboard</label>
 <div id="nightOptions">
 <div class="row">
 <label>Start time<input type="time" id="nightStart" required></label>
@@ -114,48 +180,69 @@ footer:has(#reloadSettings:not([hidden])) #msg{width:100%;text-align:center}
 <input type="range" min="10" max="100" step="1" id="brightness" style="padding:0;accent-color:#ed9b42"></label></p>
 <div style="background:black;border-radius:10px;overflow:hidden"><div id="sampleNight" style="background:#080604;color:#ed9b42;font-weight:bold;padding:12px 16px;font-size:24px;letter-spacing:.04em">T− 08:32 <small style="color:#cf965b">Night color preview</small></div></div>
 <small>Adjusts dashboard colors only. The TV backlight stays at its current setting.</small>
-<label class="check"><input type="checkbox" id="dayOnApproach">Use daytime colors while launch approaching mode is active</label>
+<div id="override"><label class="check"><input type="checkbox" id="dayOnApproach">Use daytime colors while launch approaching mode is active</label>
 <small>Off by default. Leave unchecked to keep the enlarged countdown at night brightness.</small>
-</div></section>
-<section><h2>Launch approaching mode</h2>
-<label class="check"><input type="checkbox" id="approach">Enlarge the countdown on the TV and web dashboard</label>
-<label>Start this many minutes before launch<input type="number" id="minutes" min="1" max="60" step="1" required></label>
-<small>Choose 1–60 minutes. The display switches to minutes and seconds while the launch has a valid countdown. Holds and stale schedules take priority.</small>
-</section>
-<section><h2>Launch sites</h2>
-<small>Follow one or more locations from The Space Devs. The catalog includes historical and off-Earth locations. Some have no scheduled flights.</small>
-<input id="filter" type="search" placeholder="Find a site, country or state" aria-label="Filter sites">
-<div class="row"><button type="button" id="selected" class="secondary">Selected only</button><button type="button" class="secondary" id="all">Select all</button><button type="button" class="secondary" id="clear">Clear</button></div>
-<div id="count" aria-live="polite"></div><div id="list"></div></section>
-<section><h2>Viewing location</h2>
-<small>Find your nearest town or enter approximate coordinates below. Searches go to <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. City data from <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a>.</small>
-<div class="row"><input id="city" placeholder="City or postal code" aria-label="Search for a city"><button type="button" class="secondary" id="find">Find town</button></div>
-<div id="matches"></div>
-<label>Location name<input id="place" maxlength="32" required></label>
-<div class="row"><label>Latitude<input id="lat" type="number" min="-90" max="90" step="any" required></label><label>Longitude<input id="lon" type="number" min="-180" max="180" step="any" required></label></div>
-<label class="check"><input type="checkbox" id="weather">Show launch pad weather</label>
-<small>Forecast at launch time until 15 minutes before launch, then current conditions at the pad. No temperature is shown outside forecast coverage. Viewing outlook uses your location and the path to the pad.</small>
-<label class="check"><input type="checkbox" id="visibility">Show launch viewing outlook</label>
-<label>Forecast length (days)<input type="number" id="days" min="4" max="16" step="1" required></label>
-<small>4–16 days including today in UTC. Beyond four days, forecasts are preliminary and some weather readings may be unavailable.</small>
-<div class="row"><label>Viewing outlook range (<span id="rangeUnit">miles</span>)<input type="number" id="radius" required step="any" inputmode="decimal"></label>
-<button type="button" class="secondary" id="resetRange">Restore default</button></div>
-<small>For pads within about <span id="outlookRange"></span>, the outlook checks clouds, fog and rain near you, halfway to the pad and near the pad. Longer ranges leave larger gaps between samples. This setting never hides launches. Switch both weather options off to stop weather requests.</small>
-<p><small>The compass points from your saved location toward the next fixed pad using true north. This is the initial direction to look. The rocket’s flight path can differ. Distances use your saved coordinates. Viewing forecasts send your location rounded to two decimals to Open-Meteo.</small></p>
-<p><small>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. This display converts units and calculates the viewing outlook.</small></p></section>
-<section><h2>Screen</h2>
-<label>Display title<input required maxlength="38" id="title"></label>
-<label>Time zone<select id="zone"></select></label>
-<div class="row"><label>Temperature and distance<select id="units"><option value="F">Fahrenheit (°F) and miles</option><option value="C">Celsius (°C) and kilometers</option></select></label>
-<label class="check"><input type="checkbox" id="hour24">24-hour time</label></div></section>
-<footer><span id="msg" role="status"></span><button type="button" hidden id="reloadSettings">Reload saved settings</button><button id="save">Save changes</button></footer>
-</form></main>
+</div></div></div></details>
+<details class="panel" id="approachPanel" >
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM10 2h4m-2 0v4m0 8 3-4m3-2 2-2"/></svg>
+<span>Launch approaching mode<small id="approachPanelInfo"></small></span></summary>
+<div class="inside"><label class="check"><input type="checkbox" id="approach">Enlarge the countdown on the TV and web dashboard</label>
+<div id="timing"><label>Start this many minutes before launch<input type="number" id="minutes" min="1" max="60" step="1" required></label>
+<small>Choose 1–60 minutes. The display switches to minutes and seconds while the launch has a valid countdown. Holds and stale schedules take priority.</small></div></div></details>
+<h2 class="advanced">Advanced</h2><details class="panel" id="webPanel" >
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2q-9 10 0 20 9-10 0-20"/></svg>
+<span>Web dashboard<small id="webPanelInfo"></small></span></summary>
+<div class="inside"><label class="check"><input type="checkbox" id="dashboard">Enable live dashboard on this network</label>
+<small>Anyone on your local network can view the schedule and weather. Pair this browser to see your town, pad distance and compass. Turning this off keeps HDMI and settings running.</small>
+<p><label>HTTP port<input id="port" type="number" required min="80" max="65535" step="1"></label></p>
+<small>Use 80 for the standard address, or choose an available port from 1024 to 65535. Changing ports opens the new settings address and requires pairing again.</small></div></details>
+<footer><span id="msg" role="status"></span>
+<button type="button" hidden id="reloadSettings">Reload saved settings</button>
+<button type="button" class="secondary" id="discard">Discard changes</button>
+<button id="save">Save changes</button></footer></form>
+<div id="loginPanel" hidden>
+<details class="panel" id="loginDetails" >
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
+<span>Security &amp; login<small id="currentMode"></small></span></summary>
+<div class="inside"><form id="access" method="post">
+<p>Controls access to settings on this Pi. The shared web dashboard has its own switch under Web dashboard.</p>
+<label>Sign in using<select id="method"><option value="pin">Display PIN</option><option value="password">Password</option></select></label>
+<label id="currentField" hidden>Current dashboard password<input type="password" id="currentPassword" maxlength="256" autocomplete="current-password"></label>
+<div id="setPassword" hidden>
+<p class="httpNotice">HTTP sends passwords and sessions unencrypted. Someone who can see your network traffic could read them. Use a unique dashboard password on a trusted LAN. Never reuse your Pi or SSH password.</p>
+<label>New dashboard password<input type="password" id="newPassword" minlength="15" maxlength="256" autocomplete="new-password"></label>
+<small>Choose a unique passphrase of at least 15 characters. Keep a copy in your password manager.</small>
+<label>Confirm new password<input type="password" id="confirmPassword" minlength="15" maxlength="256" autocomplete="new-password"></label>
+<label class="check"><input type="checkbox" id="acceptHTTP">I understand this password will travel over unencrypted HTTP.</label>
+</div>
+<small>Changing login signs out other browsers. Save this separately from display settings.</small>
+<button id="changeLogin">Save login method</button></form></div></details>
+<div id="loginMessage" role="status"></div>
+<details class="panel" id="diagnostics" >
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>
+<span>System health &amp; diagnostics<small id="diagnosticsInfo"></small></span></summary>
+<div class="inside"><div id="pi"><div class="meters">
+<div><label for="processor">CPU usage <b id="loadValue">—</b></label><progress id="processor" max="100" value="0"></progress></div>
+<div><label for="memory">RAM <b id="ramValue">—</b></label><progress id="memory" max="100" value="0"></progress></div>
+</div>
+<p id="tempWarning" role="alert" hidden></p>
+<p id="active" role="status">Checking power and throttling…</p>
+<p id="system"></p>
+<small id="history"></small><small id="checked"></small>
+</div><h2>Launch Library API</h2><small>Launch data from The Space Devs · Launch Library 2</small>
+<p id="health" role="status"></p>
+<progress id="budget" aria-label="Requests used in the past hour" max="10" value="0"></progress>
+<p id="checks"></p>
+<details><summary>Requests in the past hour</summary><div id="requests"></div></details>
+<small>Times use this browser’s time zone. The limit applies to this Pi. Weather requests are separate.</small></div></details>
+<button class="secondary" type="button" id="logout">Sign out</button></div></main>
 <script>
+
 const $=id=>document.getElementById(id)
 let sites={}, chosen=new Set(), only=false,revision
 async function api(route,data={}){
- const r=await fetch('/'+route,{method:'POST',headers:{'Content-Type':'application/json','X-Launch-Setup':'1','X-Session':localStorage.getItem('pair')||''},body:JSON.stringify(data)})
- if(r.status===401){localStorage.removeItem('pair');showLogin().catch(report)}
+ const r=await fetch('/'+route,{...(route==='health'&&typeof AbortSignal.timeout==='function'?{signal:AbortSignal.timeout(10000)}:{}),method:'POST',headers:{'Content-Type':'application/json','X-Launch-Setup':'1','X-Session':localStorage.getItem('pair')||''},body:JSON.stringify(data)})
+ if(r.status===401&&route!=='login-mode'){localStorage.removeItem('pair');showLogin().catch(report)}
  const result=await r.json()
  if(result.conflict)$('reloadSettings').hidden=false
  if(!r.ok)throw Error(result.error||'Try again from your home network.')
@@ -164,6 +251,7 @@ async function api(route,data={}){
 let loginMode
 function report(e){$('msg').textContent=$('notice').textContent=e.message}
 async function showLogin(){
+ baseline=null;latest=null;lastTemp=null
  $('pair').hidden=false
  $('config').hidden=$('loginPanel').hidden=true
  $('pinLogin').hidden=$('passwordLogin').hidden=$('auth').hidden=true
@@ -217,13 +305,14 @@ $('access').onsubmit=async e=>{
  }catch(e){$('loginMessage').textContent=e.message}finally{accessFields()}
 }
 $('logout').onclick=async()=>{
+ if(dirty()&&!confirm('Discard unsaved display changes and sign out?'))return
  try{await api('logout')}catch(e){report(e);return}
- localStorage.removeItem('pair');location.reload()
+ baseline=null;localStorage.removeItem('pair');location.reload()
 }
 $('request').onclick=async()=>{try{await api('pair');$('auth').hidden=false;$('code').focus();$('notice').textContent='Look for the code at the top of your launch screen.'}catch(e){report(e)}}
 $('auth').onsubmit=async e=>{e.preventDefault();try{const r=await api('unlock',{code:$('code').value});localStorage.setItem('pair',r.token);await load()}catch(e){report(e)}}
 function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
-function count(){$('count').textContent=chosen.size+' of '+Object.keys(sites).length+' locations selected';$('save').disabled=!chosen.size}
+function count(){$('count').textContent=chosen.size+' of '+Object.keys(sites).length+' locations selected';refresh()}
 function list(){
  const f=norm($('filter').value.trim()),box=$('list')
  box.replaceChildren()
@@ -248,7 +337,7 @@ $('find').onclick=async()=>{
  for(const p of r.places){
   const b=document.createElement('button');b.className='secondary';b.type='button'
   b.textContent=[p.name,p.admin1,p.country].filter(Boolean).join(', ')
-  b.onclick=()=>{$('place').value=p.name.slice(0,32);$('lat').value=p.latitude.toFixed(2);$('lon').value=p.longitude.toFixed(2);if(p.timezone&&[...$('zone').options].some(o=>o.value===p.timezone))$('zone').value=p.timezone;box.replaceChildren();$('city').value='';$('msg').textContent='Check your time zone and save.'}
+  b.onclick=()=>{$('place').value=p.name.slice(0,32);$('lat').value=p.latitude.toFixed(2);$('lon').value=p.longitude.toFixed(2);if(p.timezone&&[...$('zone').options].some(o=>o.value===p.timezone))$('zone').value=p.timezone;box.replaceChildren();$('city').value='';refresh();$('msg').textContent='Check your time zone and save.'}
   box.append(b)
  }
  }catch(e){box.textContent='Search unavailable. Enter coordinates below.'}
@@ -274,7 +363,7 @@ function approachField(){
  input.disabled=!$('approach').checked
  if(input.disabled&&(!Number.isInteger(+input.value)||+input.value<1||+input.value>60))input.value=input.defaultValue
 }
-$('approach').onchange=approachField
+$('approach').onchange=refresh
 let rangeKm=300
 function rangeLabel(){
  const miles=$('units').value==='F'
@@ -294,11 +383,12 @@ $('radius').oninput=()=>{
   rangeLabel()
  }
 }
-$('resetRange').onclick=()=>{rangeKm=300;showRange();$('msg').textContent='Unsaved changes'}
-$('units').onchange=()=>{showRange();showTemp()}
-$('reloadSettings').onclick=()=>{if(confirm('Discard your unsaved edits and reload saved settings?'))location.reload()}
+$('resetRange').onclick=()=>{rangeKm=300;showRange();refresh()}
+$('units').onchange=()=>{showRange();showTemp();refresh()}
+$('reloadSettings').onclick=()=>{if(confirm('Discard your unsaved edits and reload saved settings?')){baseline=null;location.reload()}}
 async function load(){
  const r=await api('settings')
+ baseline=null
  revision=r.revision
  $('reloadSettings').hidden=true
  $('recovery').hidden=!r.recovery
@@ -306,23 +396,96 @@ async function load(){
  setupAccess(r.mode)
  displayHealth(r.health)
  $('zone').replaceChildren(...r.zones.map(z=>new Option(z.replaceAll('_',' '),z)))
- for(const k of fields)$(k).value=r.options[k]
- rangeKm=r.options.range_km
- showRange()
- for(const k of switches)$(k).checked=r.options[k]
- $('minutes').defaultValue=r.options.minutes
- for(const k of ['nightStart','nightEnd'])$(k).defaultValue=r.options[k]
- nightFields()
- approachField()
  $('back').hidden=!r.options.dashboard
- sites=r.locations;chosen=new Set(r.options.sites.split(','));list()
+ sites=r.locations
  $('pair').hidden=true;$('config').hidden=false;$('msg').textContent=''
- await checkPi()
+ remember(r.options);await checkPi()
 }
-$('config').oninput=()=>{$('msg').textContent='Unsaved changes'}
+let baseline=null,savedOptions=null,saving=false,latest=null
+function fingerprint(){
+ return JSON.stringify([[...chosen].sort(),...fields.map(k=>$(k).value),...switches.map(k=>$(k).checked),rangeKm,$('radius').value])
+}
+function dirty(){return baseline!==null&&fingerprint()!==baseline}
+function remember(o){
+ savedOptions={...o}
+ for(const k of fields){if($(k).tagName==='INPUT')$(k).defaultValue=o[k];$(k).value=o[k]}
+ for(const k of switches)$(k).checked=o[k]
+ rangeKm=o.range_km;showRange()
+ chosen=new Set(o.sites.split(','))
+ $('matches').replaceChildren();$('city').value='';$('filter').value=''
+ only=false;$('selected').textContent='Selected only'
+ baseline=null;list();baseline=fingerprint();refresh(false)
+}
+function refresh(edit=true){
+ if(!sites||!$('zone').value)return
+ nightFields();approachField()
+ $('timing').hidden=!$('approach').checked
+ $('override').hidden=$('timing').hidden
+ const pad=$('weather').checked,view=$('visibility').checked
+ $('forecastOptions').hidden=$('days').disabled=!pad&&!view
+ $('rangeOptions').hidden=$('radius').disabled=!view
+ if(!pad&&!view&&(!Number.isInteger(+$('days').value)||+$('days').value<4||+$('days').value>16))$('days').value=$('days').defaultValue
+ if(!view)showRange()
+ const summary=(id,text)=>$(id+'PanelInfo').textContent=text
+ const selected=[...chosen].map(id=>sites[id]||'Site '+id)
+ summary('sites',selected.length?selected.length+' selected':'Choose at least one site')
+ $('chosenNames').replaceChildren(...selected.slice(0,4).map(name=>{
+  const tag=document.createElement('span');tag.textContent=name;return tag
+ }))
+ if(selected.length>4)$('chosenNames').append(' +'+(selected.length-4)+' more')
+ summary('location',$('place').value.trim()||'Choose a location')
+ const units=$('units').value==='F'?'°F · miles':'°C · km'
+ summary('weather',!pad&&!view?'Off':[(pad&&view?'Weather and outlook':pad?'Pad weather only':'Viewing outlook only'),($('days').value||'—')+' days',view?$('outlookRange').textContent:''].filter(Boolean).join(' · '))
+ summary('screen',[$('zone').value.replaceAll('_',' '),units,$('hour24').checked?'24-hour':'12-hour'].join(' · '))
+ const time=id=>{
+  const v=$(id).value
+  if(!v||$('hour24').checked)return v||'—'
+  const h=Number(v.slice(0,2))
+  return (h%12||12)+v.slice(2)+(h<12?' AM':' PM')
+ }
+ summary('night',$('night').checked?time('nightStart')+' – '+time('nightEnd')+' · '+$('brightness').value+'%':'Off')
+ summary('approach',$('approach').checked?'Final '+($('minutes').value||'—')+(+$('minutes').value===1?' minute':' minutes'):'Off')
+ summary('web',($('dashboard').checked?'Enabled':'Off')+' · Port '+($('port').value||'—'))
+ const changed=dirty()
+ $('discard').disabled=saving||!changed
+ $('save').disabled=saving||!chosen.size||(!changed&&$('recovery').hidden)
+ if(!chosen.size){$('sitesPanel').open=true;$('manage').open=true}
+ if(edit&&!saving){
+  $('msg').textContent=!chosen.size?'Choose at least one launch site.':changed?'Unsaved changes':''
+ }
+}
+function statusBar(){
+ const pi=latest?.pi,h=latest?.health,warnings=[]
+ $('online').textContent=pi?'Online':'Offline'
+ $('online').classList.toggle('warn',!pi)
+ $('ram').textContent='RAM '+(pi?.ramTotal>0&&Number.isFinite(pi.ramUsed)?Math.round(100*pi.ramUsed/pi.ramTotal)+'%':'—')
+ $('usage').textContent='API '+(h?h.calls+'/'+h.limit:'—')
+ $('usage').classList.toggle('warn',!!h&&(h.calls>=h.limit||!!h.error))
+ if(!pi)warnings.push('Cannot reach Pi health checks.')
+ if(lastTemp>=75)warnings.push($('tempWarning').textContent)
+ if(pi?.active?.length)warnings.push(pi.active.join(', ')+'.')
+ if(h?.stale)warnings.push('Launch schedule is stale.')
+ if(h?.error)warnings.push('Launch API · '+h.error)
+ if(h&&h.calls>=h.limit)warnings.push('Hourly launch request limit reached.')
+ const warningText=warnings.join(' ')
+ if($('alerts').textContent!==warningText)$('alerts').textContent=warningText
+ $('alerts').hidden=!warnings.length
+ $('diagnosticsInfo').textContent=warnings.length?'Check alerts above':!h||!Number.isFinite(lastTemp)||!Array.isArray(pi?.active)?'Some readings unavailable':!h.last?'Waiting for schedule':'No active alerts'
+}
+$('config').addEventListener('input',e=>{if(!['filter','city'].includes(e.target.id))refresh()})
+$('config').addEventListener('change',e=>{if(!['filter','city'].includes(e.target.id))refresh()})
+$('config').addEventListener('invalid',e=>{const panel=e.target.closest('details');if(panel)panel.open=true},true)
+$('discard').onclick=()=>{
+ if(savedOptions&&confirm('Discard unsaved display changes?')){
+  remember(savedOptions);$('msg').textContent='Changes discarded.'
+ }
+}
+window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}})
+
 $('config').onsubmit=async e=>{
  e.preventDefault()
- if(!chosen.size)return
+ if(!chosen.size||saving)return
+ saving=true;$('config').inert=true;refresh(false);$('msg').textContent='Saving…'
  const o={sites:[...chosen].join(','),range_km:rangeKm,revision}
  for(const k of fields)o[k]=['lat','lon','port','days','minutes','brightness'].includes(k)?Number($(k).value):$(k).value.trim()
  for(const k of switches)o[k]=$(k).checked
@@ -330,15 +493,14 @@ $('config').onsubmit=async e=>{
   const r=await api('save',o)
   revision=r.revision
   $('recovery').hidden=$('reloadSettings').hidden=true
-  for(const k of ['nightStart','nightEnd'])$(k).defaultValue=r.options[k]
   if(r.options.port!==Number(location.port||80)){
    const next=new URL('/settings/',location.href)
    next.port=r.options.port===80?'':String(r.options.port)
-   location.assign(next.href);return
+   baseline=null;location.assign(next.href);return
   }
   $('back').hidden=!r.options.dashboard
-  $('lat').value=r.options.lat;$('lon').value=r.options.lon;$('msg').textContent='Saved on the Pi. New sites appear on the next feed refresh.'
- }catch(e){report(e)}
+  remember(r.options);$('msg').textContent='Saved on the Pi.'
+ }catch(e){report(e)}finally{saving=false;$('config').inert=false;refresh(false)}
 }
 function displayHealth(h){
  if(!h)return
@@ -355,18 +517,18 @@ function displayHealth(h){
 }
 let lastTemp=null
 function showTemp(){
- const f=$('units').value==='F'
  const cpu=$('cpu'), warning=$('tempWarning')
  const valid=Number.isFinite(lastTemp)
  const level=!valid?'unknown':lastTemp>=80?'critical':lastTemp>=75?'hot':lastTemp>=70?'warm':'normal'
  cpu.dataset.level=level
- cpu.textContent=valid?'CPU '+(f?lastTemp*1.8+32:lastTemp).toFixed(1)+(f?' °F':' °C'):'CPU temp unavailable'
+ cpu.textContent=valid?'CPU '+lastTemp.toFixed(1)+' °C':'CPU temp unavailable'
  const alert=level==='hot'||level==='critical'
- const message=level==='critical'?'High CPU temperature. Throttling may occur. Check airflow and cooling.':
-   alert?'CPU temperature warning. At or above '+(f?'167 °F':'75 °C')+'. Check airflow.':''
+ const message=level==='critical'?'CPU temperature at or above 80 °C. Throttling may occur. Check airflow and cooling.':
+   alert?'CPU temperature warning. At or above 75 °C. Check airflow.':''
  warning.hidden=!alert
  warning.classList.toggle('critical',level==='critical')
  if(warning.textContent!==message)warning.textContent=message
+ statusBar()
 }
 function showUsage(pi){
  const cpu=Number.isFinite(pi.cpuPercent)?pi.cpuPercent:null
@@ -380,7 +542,7 @@ async function checkPi(){
  if($('config').hidden||document.hidden)return
  try{
   const {pi,health}=await api('health')
-  displayHealth(health)
+  latest={pi,health};displayHealth(health)
   const t=pi.uptime
   $('system').textContent='Uptime '+(Number.isFinite(t)?Math.floor(t/86400)+'d '+Math.floor(t/3600)%24+'h '+Math.floor(t/60)%60+'m':'unavailable')+
     ' · Storage '+(Number.isFinite(pi.freeGiB)?pi.freeGiB+' GiB free of '+pi.totalGiB+' GiB':'unavailable')
@@ -393,7 +555,7 @@ async function checkPi(){
   $('history').className=pi.history?.length?'warning':''
   $('checked').textContent='Checked '+new Date().toLocaleTimeString()+' · Updates every 15 seconds'
  }catch(e){
-  lastTemp=null;showTemp()
+  latest=null;lastTemp=null;showTemp()
   showUsage({})
   $('active').textContent='Health check unavailable'
   $('system').textContent=$('checks').textContent=$('requests').textContent=''

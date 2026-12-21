@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")"
 test "$(id -u)" = 0 || { echo 'Run with sudo over SSH'; exit 1; }
-files="server.py signals_launch.py launches.py weather.py draw.py display.py framebuffer.py sky.png settings.py settings.html locations.json webpanel.py dashboard.html"
+files="VERSION server.py signals_launch.py launches.py weather.py draw.py display.py framebuffer.py sky.png settings.py settings.html locations.json webpanel.py dashboard.html"
 case "${1:-install}" in
   uninstall)
     systemctl disable --now launch-lite.service || :

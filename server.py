@@ -346,11 +346,21 @@ class Board:
         self.show_weather = show_weather
         self.launch = Feed(folder/"launch.json",900,self.sites)
         if owner:
-            owner.health=self.launch.status
+            owner.health=self.schedule_health
         self.wx = Feed(folder/"weather.json",1800)
         self.local = Feed(folder/"local.json",1800)
         self.synced = False
         self.progress = time.monotonic()
+
+    def schedule_health(self):
+        status=self.launch.status()
+        data=self.launch.data
+        if data and data.get("sites","12,27")!=self.options()["sites"]:
+            status.update(last=None,age=None)
+            data=None
+        now=time.time()
+        status["stale"]=bool(data and old(data,now,lifetime(data["value"],now)))
+        return status
 
     def check_worker(self,worker):
         if not worker.is_alive() or time.monotonic()-self.progress>90:

@@ -1,4 +1,4 @@
-# Space Coast Launch Display 1.0 · Python edition
+# Space Coast Launch Display 1.1 · Python edition
 
 Installing on a fresh Pi? Start with [the first-install guide](START-HERE.md).
 
@@ -20,6 +20,8 @@ The paired settings page shows uptime, storage space on the data partition and r
 
 ## Configure from your phone or PC
 
+Version 1.1 groups common settings in expandable sections. Each summary follows your edits. Save changes applies the display settings together. Discard changes restores the last saved values. Security & login saves separately. The status bar reports the connection to the Pi, CPU temperature, RAM use and hourly launch request count. Expand System health & diagnostics under Advanced for details.
+
 1. Connect to the same trusted network as the Pi. Open [launchpi.local](http://launchpi.local/) or use the Pi’s hostname or IPv4 address. Click the top-left logo in the browser to open [settings](http://launchpi.local/settings/). The HDMI display has no interactive controls.
 2. Press **Show code on display**. Type the six digits shown in the HDMI header within two minutes. Use the screen code only. The site never needs your Pi password. Pair again after the service restarts.
 3. Choose one or more launch sites. Use **Selected only** to review the choices. The catalog comes from [Launch Library 2](https://ll.thespacedevs.com/2.3.0/locations/?format=json&limit=100&ordering=name). It includes historical, mobile and lunar entries. An entry may have no upcoming launches.
@@ -32,7 +34,7 @@ The web dashboard is enabled by default. Anyone on the trusted LAN can see the t
 
 The compass shows the initial bearing clockwise from true north toward the next fixed pad and the approximate great-circle distance from your saved coordinates. The arrow uses north at the top of the screen. It does not predict flight direction. The pad readout stays visible beyond your weather range and with weather disabled.
 
-**Pi health** updates CPU usage, used and total RAM, CPU temperature and firmware status every 15 seconds while the paired page is visible. Active alerts are separate from events recorded since boot. Missing readings are labeled unavailable. The page uses your temperature units. Green is below 70°C (158°F), yellow starts at 70°C, orange at 75°C (167°F), and red at 80°C (176°F). A warning appears at 75°C and clears when the reading drops below that threshold. Actual throttling is reported separately from firmware flags. These readings stay on the local network.
+**Pi health** updates CPU usage, used and total RAM, CPU temperature and firmware status every 15 seconds while the paired page is visible. Active alerts are separate from events recorded since boot. Missing readings are labeled unavailable. CPU temperature always uses Celsius. Green is below 70°C, yellow starts at 70°C, orange at 75°C, and red at 80°C. A warning appears at 75°C and clears below that threshold. Actual throttling is reported separately from firmware flags. These readings stay on the local network.
 
 Settings live in /var/lib/launch-lite/options.json on that Pi. A site change hides the previous schedule until the next permitted fetch. A browser refresh never triggers a launch API call. The launch status line counts calls made by this installation, not other devices on the network.
 
@@ -55,7 +57,7 @@ The installer enables the service on tty7 and defaults to live mode for new inst
 
 ## Settings login
 
-Settings starts with a six-digit display PIN. After pairing, expand **Settings login → Login method**. Choose **Password**, enter and confirm a unique passphrase of 15–256 characters, read and acknowledge the HTTP warning, then click **Enable password login**. This action is separate from **Save changes**. No username or default password is used. Password mode disables PIN sign-in. The shared dashboard switch still controls whether other devices on the LAN can view the public dashboard.
+Settings starts with a six-digit display PIN. After pairing, expand **Advanced → Security & login**. Choose **Password**, enter and confirm a unique passphrase of 15–256 characters, read and acknowledge the HTTP warning, then click **Enable password login**. This action is separate from **Save changes**. No username or default password is used. Password mode disables PIN sign-in. The shared dashboard switch still controls whether other devices on the LAN can view the public dashboard.
 
 Use only on a trusted network. HTTP sends the password and session token without transport encryption. Never reuse an SSH or personal password. The Pi stores a salted scrypt verifier separately in /var/lib/launch-lite/login.json. There is a one-minute pause after five consecutive incorrect passwords. Do not forward this port to the internet.
 
