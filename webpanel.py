@@ -77,9 +77,10 @@ def snapshot(board,paired):
     # Supply only the current and imminent levels, keeping the saved schedule private.
     result["levels"]=([night_level(opts,(minute+i)*60) for i in range(3)] if d["synced"]
                       else [opts.get("brightness",80) if opts.get("night") else 0]*3)
+    result["focus"]=opts.get("focus",True)
     result["dayOnApproach"]=opts.get("dayOnApproach",False)
     result["rows"]=[{k:e.get(k) for k in ("name","rocket","facility","pad","status","held",
-                    "target","start","end")} for e in d["rows"]]
+                    "target","start","end","provider","missionType","orbit","result","padLaunches","agencyYear","probability","payload","boosters","webcast")} for e in d["rows"]]
     if paired:
         result["place"]=opts["place"]
         if d["rows"]:

@@ -17,7 +17,7 @@ class SignalTests(unittest.TestCase):
         self.board=self.owner.board=server.Board(self.root,owner=self.owner)
         self.board.synced=True
         self.now=int(time.time())
-        self.row=dict(event,target=self.now+600)
+        self.row=dict(event,target=self.now+1800)
         self.board.launch.data=dict(at=self.now,value=[self.row])
 
     def test_approach_settings(self):
@@ -43,15 +43,15 @@ class SignalTests(unittest.TestCase):
 
     def test_transition(self):
         panel=draw.Panel()
-        for delay in (601,600,599,61,60,59,1,0):
-            self.row["target"]=self.now+600
-            data=self.board.view(self.now+600-delay)
+        for delay in (1801,1800,1799,61,60,59,1,0):
+            self.row["target"]=self.now+1800
+            data=self.board.view(self.now+1800-delay)
             image,_=panel.update(data,(1280,720))
             self.assertTrue(image.tobytes()==draw.render(data,(1280,720)).tobytes())
 
     def test_change_persistence(self):
         feed=self.board.launch
-        feed.refresh(lambda _:[dict(self.row,target=self.now+1200)])
+        feed.refresh(lambda _:[dict(self.row,target=self.now+2400)])
         after=server.Board(self.root).launch
         self.assertEqual(after.data["changes"][event["id"]][0],"Delayed")
         changes=signals_launch.changes

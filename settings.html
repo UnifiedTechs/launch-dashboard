@@ -110,7 +110,7 @@ footer button,footer button.secondary{padding:10px 9px;font-size:14px}
 #config:has(#save:disabled):has(#discard:disabled) footer:not(:has(#msg:not(:empty))){display:none}
 </style>
 <main>
-<header><svg width="32" height="28" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="14" r="10"/><ellipse cx="16" cy="14" rx="16" ry="4" transform="rotate(-35 16 14)"/></svg>Launch display <span class="version">v1.1</span></header>
+<header><svg width="32" height="28" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="14" r="10"/><ellipse cx="16" cy="14" rx="16" ry="4" transform="rotate(-35 16 14)"/></svg>Launch display <span class="version">v1.2</span></header>
 <div class="row"><h1>Display settings</h1><a id="back" href="/" style="flex:none">View dashboard ↗</a></div>
 <section id="pair"><h2>Connect to your display</h2>
 <div id="pinLogin" hidden>
@@ -187,7 +187,8 @@ footer button,footer button.secondary{padding:10px 9px;font-size:14px}
 <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM10 2h4m-2 0v4m0 8 3-4m3-2 2-2"/></svg>
 <span>Launch approaching mode<small id="approachPanelInfo"></small></span></summary>
 <div class="inside"><label class="check"><input type="checkbox" id="approach">Enlarge the countdown on the TV and web dashboard</label>
-<div id="timing"><label>Start this many minutes before launch<input type="number" id="minutes" min="1" max="60" step="1" required></label>
+<div id="timing"><label class="check"><input type="checkbox" id="focus">Use full-screen launch details</label>
+<small>Launch status checks use up to 14 requests per rolling hour from T−10 through T+5, then return to the usual limit of 12. The display interval below is separate.</small><label>Start this many minutes before launch (default 30)<input type="number" id="minutes" min="1" max="60" step="1" required></label>
 <small>Choose 1–60 minutes. The display switches to minutes and seconds while the launch has a valid countdown. Holds and stale schedules take priority.</small></div></div></details>
 <h2 class="advanced">Advanced</h2><details class="panel" id="webPanel" >
 <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2q-9 10 0 20 9-10 0-20"/></svg>
@@ -231,7 +232,7 @@ footer button,footer button.secondary{padding:10px 9px;font-size:14px}
 <small id="history"></small><small id="checked"></small>
 </div><h2>Launch Library API</h2><small>Launch data from The Space Devs · Launch Library 2</small>
 <p id="health" role="status"></p>
-<progress id="budget" aria-label="Requests used in the past hour" max="10" value="0"></progress>
+<progress id="budget" aria-label="Requests used in the past hour" max="12" value="0"></progress>
 <p id="checks"></p>
 <details><summary>Requests in the past hour</summary><div id="requests"></div></details>
 <small>Times use this browser’s time zone. The limit applies to this Pi. Weather requests are separate.</small></div></details>
@@ -344,7 +345,7 @@ $('find').onclick=async()=>{
 }
 $('city').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('find').click()}}
 $('filter').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()}
-const fields=['title','place','lat','lon','zone','units','port','days','minutes','nightStart','nightEnd','brightness'],switches=['weather','visibility','hour24','dashboard','approach','night','dayOnApproach']
+const fields=['title','place','lat','lon','zone','units','port','days','minutes','nightStart','nightEnd','brightness'],switches=['weather','visibility','hour24','dashboard','approach','focus','night','dayOnApproach']
 function nightFields(){
  const enabled=$('night').checked
  $('nightOptions').hidden=!enabled

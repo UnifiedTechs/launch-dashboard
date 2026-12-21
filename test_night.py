@@ -40,7 +40,7 @@ class NightTests(unittest.TestCase):
     def test_default_dark_countdown_and_override(self):
         data=demo(self.start,"likely",self.start)
         data.update(options=self.opts)
-        data["rows"][0]["target"]=self.start+601
+        data["rows"][0]["target"]=self.start+1801
         panel=draw.Panel()
         for delta,override,night in [(0,False,True),(1,False,True),(2,False,True),
                                      (3,True,False),(4,False,True)]:

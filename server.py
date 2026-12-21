@@ -21,7 +21,31 @@ CACHE = Path(os.getenv("DISPLAY_CACHE", ROOT / ".cache"))
 LAUNCH_TTL = int(os.getenv("LAUNCH_TTL",1800))
 FAR_TTL = int(os.getenv("FAR_TTL",2700))
 OUTLOOK_KM = 300
-LAUNCH_REQUEST_LIMIT = 10
+LAUNCH_REQUEST_LIMIT = 12
+ACTIVE_LIMIT = 14
+# Last check is due just before T+5 to allow for the worker's 10-second tick.
+CHECKPOINTS = (-600,-300,-180,-60,60,290)
+
+
+def tracking(data,sites,now):
+    if not data or not data["value"] or data.get("sites","12,27")!=sites:
+        return False
+    first=data["value"][0]
+    target=first.get("target")
+    return bool(target and not first.get("result") and -600<=now-target<=300)
+
+
+def next_check(data,sites,now,used):
+    if not data or not data["value"] or data.get("sites","12,27")!=sites:
+        return None
+    row=data["value"][0]
+    t=row.get("target")
+    if not t or row.get("result") or now>t+300:
+        return None
+    last=data["at"]
+    # A reported hold must not suppress the T-3 or T-1 status checks.
+    return next((t+dt for dt in CHECKPOINTS if t+dt>last),None)
+
 
 
 def outlook_range(opts):
@@ -60,7 +84,7 @@ def weather_interval(data,sites,now):
         return 1800
     rows=data["value"]
     event=rows[0]
-    if event["held"] or not event["target"] or old(data,now,lifetime(rows,now)):
+    if event.get("result") or event["held"] or not event["target"] or old(data,now,lifetime(rows,now)):
         return 1800
     remaining=event["target"]-now
     if 0<remaining<=3600:
@@ -111,6 +135,26 @@ def valid_value(value, forecast):
         if not all(isinstance(e[k],str) and 0<len(e[k])<=1024 for k in
                    ("name","rocket","facility","pad","status")):
             return False
+        if e.get("webcast") is not None and not launches.valid_webcast(e["webcast"]):
+            return False
+        if e.get("probability") is not None and launches.probability(e["probability"]) is None:
+            return False
+        if not isinstance(e.get("payload",""),str) or len(e.get("payload",""))>1200:
+            return False
+        stages=e.get("boosters",[])
+        if not isinstance(stages,list) or len(stages)>8:
+            return False
+        for stage in stages:
+            if (not isinstance(stage,dict) or set(stage)!={"name","previous","landing","site"}
+                    or not all(isinstance(v,str) and len(v)<=120 for v in stage.values())):
+                return False
+        for key in ("padLaunches","agencyYear"):
+            if e.get(key) is not None and (type(e[key])!=int or not 0<=e[key]<10000000):
+                return False
+        if "result" in e and e["result"] not in launches.RESULTS.values():
+            return False
+        if any(not isinstance(e.get(k,""),str) or len(e.get(k,""))>120 for k in ("provider","missionType","orbit")):
+            return False
         if e["coords"] is not None and not coords(e["coords"]):
             return False
         if any(e[k] is not None and (type(e[k])!=int or not 0<e[k]<4102444800)
@@ -151,9 +195,9 @@ class Feed:
                     # Conservatively account for the previous version's last poll.
                     self.resume=max(self.resume,(guard["until"]-self.retry)+900)
                 if isinstance(calls,list) and all(type(x)==int for x in calls):
-                    self.calls=sorted(calls)[-LAUNCH_REQUEST_LIMIT:]
+                    self.calls=sorted(calls)[-ACTIVE_LIMIT:]
                     self.requests=[r for r in guard.get("requests",[]) if isinstance(r,list)
-                                   and len(r)==2 and r[0] in self.calls and isinstance(r[1],str)][-LAUNCH_REQUEST_LIMIT:]
+                                   and len(r)==2 and r[0] in self.calls and isinstance(r[1],str)][-ACTIVE_LIMIT:]
                 self.error=str(guard.get("error","Previous refresh failed" if self.failed else ""))[:80]
         except (OSError,ValueError,KeyError,TypeError,RecursionError):
             pass
@@ -222,11 +266,23 @@ class Feed:
             self.due=time.monotonic()+max(0,seconds-age)
         self.period=seconds
 
+    def limit(self,now):
+        return ACTIVE_LIMIT if self.path.stem=="launch" and tracking(self.data,self.sites,now) else LAUNCH_REQUEST_LIMIT
+
+    def plan(self,now,mono):
+        if self.path.stem!="launch" or not self.regular or not self.data:
+            return
+        at=self.data["at"]
+        ordinary=at+(900 if near(self.data["value"],now) else 1800)
+        planned=next_check(self.data,self.sites,now,len(self.budget(now,mono)))
+        when=min(ordinary,planned) if planned is not None else ordinary
+        self.due=min(self.due,mono+max(0,when-now))
+
     def status(self):
         now,mono=time.time(),time.monotonic()
         records=self.budget(now,mono)
         wait=max(self.due,self.block)-mono
-        return dict(calls=len(records),limit=LAUNCH_REQUEST_LIMIT,
+        return dict(calls=len(records),limit=self.limit(now),
                     requests=[[math.ceil(now-(mono-at)),kind] for at,kind in records if kind],
                     last=self.data["at"] if self.data else None,now=int(now),
                     next=max(0,math.ceil(wait),math.ceil(self.resume-now)),
@@ -239,13 +295,15 @@ class Feed:
             return
         now,mono=time.time(),time.monotonic()
         records=self.budget(now,mono)
-        if len(records)>=LAUNCH_REQUEST_LIMIT:
+        limit=self.limit(now)
+        if len(records)>=limit:
             self.reservations=records
-            self.block=max(self.block,records[0][0]+3601)
+            self.block=max(self.block,records[-limit][0]+3601)
             self.remember()
             raise RuntimeError("Local hourly budget reached")
         kind=("Site catalog" if "/locations/" in url else
-              "Schedule page 2" if "offset=" in url or "page=2" in url else "Schedule")
+              "Schedule page 2" if "offset=" in url or "page=2" in url else
+              "Launch status" if "/launches/" in url and "/upcoming/" not in url else "Schedule")
         self.reservations=records+[(mono,kind)]
         self.remember()
 
@@ -253,7 +311,7 @@ class Feed:
         if time.monotonic()<self.block:
             raise ValueError("Rate limited")
         self.reserve(url)
-        req = Request(url,headers={"User-Agent":"SpaceCoastDisplay/1.0 (personal Pi kiosk)"})
+        req = Request(url,headers={"User-Agent":"SpaceCoastDisplay/1.2 (personal Pi kiosk)"})
         try:
             with urlopen(req,timeout=10) as response:
                 self.limits(response.headers)
@@ -274,11 +332,7 @@ class Feed:
             else:
                 self.block = max(self.block,deadline)
             self.resume = 0
-        if self.path.stem=="launch" and self.regular and self.data:
-            now=time.time()
-            if near(self.data["value"],now):
-                remaining=max(0,900-max(0,now-self.data["at"]))
-                self.due=min(self.due,time.monotonic()+remaining)
+        self.plan(time.time(),time.monotonic())
         if time.monotonic()<max(self.due,self.block):
             return
         try:
@@ -302,6 +356,7 @@ class Feed:
                 interval=900 if near(value,time.time()) else 1800
             self.due = time.monotonic()+interval
             self.regular=True
+            self.plan(time.time(),time.monotonic())
         except Exception as exc:
             self.error=("HTTP "+str(exc.code) if isinstance(exc,HTTPError) else
                         "Invalid schedule data" if isinstance(exc,launches.ScheduleFormatError) else
@@ -333,7 +388,7 @@ def pad_weather(data,opts,now):
         return None
     event=data["value"][0]
     pad,t=event["coords"],event["target"]
-    if (not pad or not t or event["held"] or t<=now or
+    if (event.get("result") or not pad or not t or event["held"] or t<=now or
             t>forecast_end(opts,now)):
         return None
     return pad,0 if t-now<=900 else t
@@ -377,9 +432,14 @@ class Board:
         sites=opts["sites"]
         home=[opts["lat"],opts["lon"]]
         self.launch.sites=sites
-        self.launch.refresh(lambda get: launches.schedule(get,sites))
+        def load_schedule(get):
+            data=self.launch.data
+            if tracking(data,sites,time.time()):
+                return launches.detail(get,data["value"],sites)
+            return launches.schedule(get,sites)
+        self.launch.refresh(load_schedule)
         self.progress=time.monotonic()
-        if self.owner:
+        if self.owner and not tracking(self.launch.data,sites,time.time()) and self.launch.status()["calls"]<10:
             self.owner.update_catalog(self.launch)
         now=time.time()
         interval=weather_interval(self.launch.data,sites,now)
@@ -403,7 +463,7 @@ class Board:
             event=data["value"][0]
             pad,t=event["coords"],event["target"]
             days=opts.get("days",7)
-            if (pad and t and not event["held"] and now<t<=forecast_end(opts,now)
+            if (pad and t and not event.get("result") and not event["held"] and now<t<=forecast_end(opts,now)
                     and weather.distance(home,pad)<=opts.get("range_km",OUTLOOK_KM)):
                 if self.wx.data and not self.wx.failed and (
                         self.wx.data["value"][::2]!=[pad,home] or len(self.wx.data["value"][1])!=24*days):
@@ -459,12 +519,14 @@ class Board:
             outlook = ("Stale","Waiting for a schedule update")
         elif not rows:
             state = "No launches listed"
-        elif event["held"]:
+        elif event.get("result"):
+            state=event["result"]
+        elif event["held"] and (not t or now<t or (now<t+300 and data["at"]>=t)):
             state = "On hold"
         elif not t:
             state = "Time TBD"
         elif t<=now:
-            state = "Awaiting update"
+            state = "Awaiting launch confirmation" if now-t<300 else "Launch unconfirmed"
         elif (opts["weather"] or opts["visibility"]) and t>forecast_end(opts,now):
             outlook = ("Pending","Outside forecast range")
         elif not opts["visibility"]:
@@ -498,8 +560,10 @@ class Board:
                  outlook==("Pending","Outside forecast range"))
         rows=rows[:5 if compact else 3]
         badges=signals_launch.badges(rows,(data or {}).get("changes",{}),now) if self.synced else []
+        if badges and state in ("Launch unconfirmed","Awaiting launch confirmation") and badges[0]=="On hold":
+            badges[0]=""
         return dict(rows=rows,badges=badges,compact=compact,state=state,outlook=outlook,now=now,synced=self.synced,
-                    approachMinutes=opts.get("minutes",10) if opts.get("approach",True) else 0,
+                    approachMinutes=opts.get("minutes",30) if opts.get("approach",True) else 0,
                     show_weather=opts["visibility"] or opts["weather"],sites=opts["sites"],
                     options=opts,conditions=conditions,padForecast=bool(request and request[1]),
                     code=self.owner.code() if self.owner else "",

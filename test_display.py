@@ -121,14 +121,15 @@ class BoardTests(unittest.TestCase):
 
     def test_sync_hold_slip_and_zero(self):
         self.load([event])
-        self.assertEqual(self.board.view(t)["state"],"Awaiting update")
+        self.assertEqual(self.board.view(t)["state"],"Awaiting launch confirmation")
         self.load([dict(event,target=t+60)])
         self.assertEqual(self.board.view(t)["state"],"")
         self.board.synced = False
         self.assertEqual(self.board.view(t)["state"],"Syncing clock")
         self.board.synced = True
         self.load([launches.normalize(record(status={"id":5}))])
-        self.assertEqual(self.board.view(t)["state"],"On hold")
+        self.assertEqual(self.board.view(t-1)["state"],"On hold")
+        self.assertEqual(self.board.view(t)["state"],"Awaiting launch confirmation")
         self.load([dict(event,target=None)])
         self.assertEqual(self.board.view(t)["state"],"Time TBD")
 

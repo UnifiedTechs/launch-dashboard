@@ -36,9 +36,9 @@ class Review(unittest.TestCase):
 
     def test_budget_clock_rollback(self):
         with patch('server.time.time',return_value=self.now):
-            for i in range(10):self.feed.reserve(launches.URL)
+            for i in range(12):self.feed.reserve(launches.URL)
         with patch('server.time.time',return_value=self.now-5):
-            self.assertEqual(self.feed.status()['calls'],10)
+            self.assertEqual(self.feed.status()['calls'],12)
             with self.assertRaises(RuntimeError):self.feed.reserve(launches.URL)
 
     def test_default_sites_checked(self):
@@ -148,9 +148,9 @@ class Review(unittest.TestCase):
 
     def test_budget_expires_by_elapsed_time(self):
         with patch("server.time.time",return_value=self.now),patch("server.time.monotonic",return_value=10):
-            for _ in range(10):self.feed.reserve(launches.URL)
+            for _ in range(12):self.feed.reserve(launches.URL)
         with patch("server.time.time",return_value=self.now+7200),patch("server.time.monotonic",return_value=11):
-            self.assertEqual(self.feed.status()["calls"],10)
+            self.assertEqual(self.feed.status()["calls"],12)
         with patch("server.time.time",return_value=self.now-100),patch("server.time.monotonic",return_value=3612):
             self.assertEqual(self.feed.status()["calls"],0)
             self.feed.reserve(launches.URL)

@@ -1,4 +1,4 @@
-# Space Coast Launch Display 1.1
+# Space Coast Launch Display 1.2
 
 This ZIP installs the Python dashboard on Raspberry Pi OS Lite. You supply the Pi, microSD card, HDMI display and cable, power supply, trusted local network and internet access. The installer downloads system packages. Live data requires no API keys. The package contains factory defaults and no previous owner's login or saved preferences.
 
@@ -35,7 +35,7 @@ systemctl show launch-lite -p WatchdogUSec -p WatchdogTimestamp -p NRestarts
 timedatectl status
 ```
 
-Expect version 1.1, 90 passing tests, an enabled and active service, and a 45-second watchdog. The clock must synchronize before live polling starts. If the framebuffer is missing, check the HDMI connection and boot with the screen on. For startup errors or a port conflict, run `sudo journalctl -u launch-lite -b -n 40 --no-pager`. The default web port is 80. Fallback ports are 8765 and 8080.
+Expect version 1.2, 114 passing tests, an enabled and active service, and a 45-second watchdog. The clock must synchronize before live polling starts. If the framebuffer is missing, check the HDMI connection and boot with the screen on. For startup errors or a port conflict, run `sudo journalctl -u launch-lite -b -n 40 --no-pager`. The default web port is 80. Fallback ports are 8765 and 8080.
 
 ## 4. Personalize the display
 

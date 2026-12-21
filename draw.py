@@ -5,6 +5,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 import math
 import weather
+import qrcode
 import os
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageColor
@@ -85,7 +86,7 @@ def age(now,at):
 
 class Surface:
     """Scale coordinates independently, keeping fonts and artwork proportional."""
-    def __init__(self,size,level=0):
+    def __init__(self,size,level=0,artwork=True):
         self.w,self.h=size
         self.sx,self.sy=self.w/800,self.h/480
         self.scale=min(self.sx,self.sy)
@@ -93,6 +94,8 @@ class Surface:
                       for k,color in AMBER.items()} if level else {}
         self.image=Image.new("RGB",size,self.palette.get(NAVY,NAVY))
         self.pen=ImageDraw.Draw(self.image)
+        if not artwork:
+            return
         top=self.y(52)
         height=self.y(289)-top
         # Extend the plain navy left edge, keeping the entire rocket in view.
@@ -140,7 +143,162 @@ class Surface:
 
 def approaching(data):
     return (not data["state"] and bool(data["rows"]) and
-            0<data["rows"][0]["target"]-data["now"]<=60*data.get("approachMinutes",10))
+            0<data["rows"][0]["target"]-data["now"]<=60*data.get("approachMinutes",30))
+
+
+def focused(data):
+    if not data.get("options",{}).get("focus",True) or not data.get("approachMinutes",30):
+        return False
+    if approaching(data):
+        return True
+    event=data["rows"][0] if data["rows"] else {}
+    t=event.get("target")
+    return bool(t and -60*data.get("approachMinutes",30)<=data["now"]-t<300 and
+                data["state"] in ("On hold","Awaiting launch confirmation",event.get("result")))
+
+
+def payload_panel(screen,description):
+    text=screen.text
+    text(24,424,"PAYLOAD",13,MINT,True)
+    face=font(round(15*screen.scale),False)
+    words=description.split()
+    for index in range(2):
+        if not words:
+            break
+        line=words.pop(0)
+        while words and face.getlength(line+" "+words[0])<666*screen.sx:
+            line+=" "+words.pop(0)
+        if index==1 and words:
+            line+="…"
+        text(105,424+19*index,line,15,WHITE,limit=670,minimum=14)
+
+
+@lru_cache(maxsize=3)
+def webcast_matrix(url):
+    code=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,border=4,box_size=1)
+    code.add_data(url)
+    code.make(fit=True)
+    return code.get_matrix()
+
+
+def webcast_box(screen,url):
+    matrix=webcast_matrix(url)
+    modules=len(matrix)
+    scale=max(1,int(114*screen.scale/modules))
+    size=scale*modules
+    paper=screen.palette.get(WHITE,WHITE)
+    img=Image.new("RGB",(modules,modules),paper)
+    pen=ImageDraw.Draw(img)
+    for y,row in enumerate(matrix):
+        for x,dark in enumerate(row):
+            if dark:
+                pen.point((x,y),fill="black")
+    x,y=screen.xy(716,176)
+    screen.image.paste(img.resize((size,size),Image.Resampling.NEAREST),(x-size//2,y-size//2))
+    screen.text(716,251,"Watch webcast",14,MINT,True,"m",119,11)
+
+
+def weather_box(screen,data):
+    if data["rows"][0].get("webcast"):
+        conditions=data.get("conditions","")
+        parts=conditions.split(" · ")
+        text=screen.text
+        view=data.get("options",{}).get("visibility",True)
+        pad=data.get("options",{}).get("weather",True)
+        screen.shape("rounded_rectangle",(532,101,648,278),radius=9,fill="#192c43",outline="#39536c")
+        if pad:
+            text(590,124,parts[0].upper() if len(parts)>1 else "PAD WEATHER",12,MINT,True,"m",105,9)
+            text(590,158,parts[1] if len(parts)>1 else conditions or "Pending",28,WHITE,True,"m",104,12)
+            text(590,185," · ".join(parts[2:]),14,PALE,anchor="m",limit=106,minimum=10)
+        if view:
+            text(590,224 if pad else 170,"VIEWING",12,PALE,True,"m",106,10)
+            text(590,251 if pad else 205,data["outlook"][0],18,MINT,True,"m",106,11)
+        return
+    text=screen.text
+    opts=data.get("options",{})
+    conditions=data.get("conditions","")
+    label,reason=data["outlook"]
+    show_view=opts.get("visibility",True)
+    show_pad=opts.get("weather",True)
+    screen.shape("rounded_rectangle",(544,99,776,282),radius=12,fill="#192c43",outline="#39536c")
+    if show_pad:
+        fields=conditions.split(" · ")
+        heading=fields[0] if len(fields)>1 else "Pad weather"
+        value=fields[1] if len(fields)>1 else conditions or "Pending"
+        text(559,122,heading.upper(),14,MINT,True,limit=202,minimum=11)
+        text(559,158 if show_view else 180,value,36,WHITE,True,limit=202)
+        text(559,187 if show_view else 224," · ".join(fields[2:]),16,PALE,limit=202,minimum=11)
+    if show_view:
+        if show_pad:
+            screen.shape("line",(559,206,761,206),fill="#39536c")
+        color={"Likely":"#68f5ac","Maybe":"#ffda64","Unlikely":"#ff868d"}.get(label,WHITE)
+        text(559,227 if show_pad else 137,"VIEWING OUTLOOK",13,PALE,True)
+        text(559,256 if show_pad else 182,label,22 if show_pad else 29,color,True,limit=202)
+        if not show_pad:
+            text(559,228,reason,15,PALE,limit=202,minimum=11)
+
+
+def mission_panel(screen,data,e):
+    text=screen.text
+    state=data["state"]
+    t=e["target"]
+    if state=="On hold":
+        text(24,212,"HOLD",76,"#ffcc86",True,limit=300)
+        if data.get("at"):
+            text(24,267,"Last checked "+clock(data["at"]),15,PALE,limit=330)
+        text(315,183,"TIME TO SCHEDULED TARGET" if data["now"]<t else "SCHEDULED TARGET PASSED",15,PALE,True,limit=322)
+    elif state:
+        message=state
+        text(24,213,message,47,"#ffcc86" if not e.get("result") else WHITE,True,limit=540)
+    else:
+        text(24,222,"T−",70,PALE,True)
+        for y in (202,232):
+            screen.shape("ellipse",(326,y,337,y+11),fill="#508197")
+    window=timing(e)
+    timing_line=("Scheduled "+clock(t) if state else "Target "+clock(t))
+    if "Window:" in window:
+        timing_line+="    /    Window "+window.split("Window: ")[1].split("  ·  Timer")[0]
+    if data.get("show_weather",True) and not state:
+        weather_box(screen,data)
+    pad=e.get("padLaunches")
+    attempt=e.get("agencyYear")
+    provider=e.get("provider") or "Provider"
+    count=f"{pad:,} launch"+("" if pad==1 else "es") if pad is not None else ""
+    context=f"{provider} attempt #{attempt} in {local(t).year}" if attempt else ""
+    history="   ·   ".join(filter(None,[e["pad"]+" · "+count if count else "",context]))
+    if state=="On hold":
+        history=""
+        timing_line="HOLD may have cleared since the last check. Follow the live webcast for updates."
+    text(24,302,timing_line,17,WHITE,True,limit=390 if history else 752,minimum=12)
+    if history:
+        text(776,302,history,14,PALE,anchor="r",limit=350,minimum=11)
+    cards=[]
+    stages=e.get("boosters",[])
+    if stages:
+        names=", ".join(dict.fromkeys(s["name"] for s in stages if s["name"]))
+        prior=", ".join(dict.fromkeys(s["previous"] for s in stages if s["previous"]))
+        if names or prior:
+            cards.append(("BOOSTER" if len(stages)==1 else "BOOSTERS",names or "Previous flight",
+                          ("Last · " if names and prior else "")+prior))
+        types=", ".join(dict.fromkeys(s["landing"] for s in stages if s["landing"]))
+        sites=", ".join(dict.fromkeys(s["site"] for s in stages if s["site"]))
+        if types:
+            cards.append(("RECOVERY PLAN",types,sites))
+    cards.append(("MISSION",e.get("missionType") or e.get("provider") or e["rocket"],e.get("orbit") or ""))
+    compact=bool(e.get("payload"))
+    step=762/len(cards)
+    for i,(title,main,sub) in enumerate(cards):
+        x=24+step*i
+        screen.shape("rounded_rectangle",(x,321,x+step-10,403 if compact else 439),radius=9,fill="#192c43",outline="#39536c")
+        text(x+10,338 if compact else 345,title,12,MINT,True,limit=step-30,minimum=11)
+        text(x+10,362 if compact else 378,main,18,WHITE,True,limit=step-30,minimum=12)
+        text(x+10,386 if compact else 412,sub,14,PALE,limit=step-30,minimum=11)
+    if compact:
+        payload_panel(screen,e["payload"])
+    text(24,466,"Launch Library 2",12,PALE)
+    if data.get("show_weather",True) and not state:
+        text(776,466,"Open-Meteo.com",12,PALE,anchor="r")
+    return screen
 
 
 def background(data,size):
@@ -153,7 +311,8 @@ def background(data,size):
     level=night_level(opts,data["now"]) if data["synced"] else (opts.get("brightness",80) if opts.get("night") else 0)
     if approaching(data) and opts.get("dayOnApproach",False):
         level=0
-    screen=Surface(size,level)
+    link=data["rows"][0].get("webcast") if data["rows"] else None
+    screen=Surface(size,level,not focused(data) and not link)
     text=screen.text
     now,rows = data["now"],data["rows"]
     e = rows[0] if rows else {}
@@ -173,11 +332,11 @@ def background(data,size):
         screen.shape("line",(658,17,658,35),fill="#39536c")
     text(776,26,clock(now)+" "+local(now).strftime("%Z") if data["synced"] else "—",17,WHITE,True,"r",111,11)
     final=approaching(data)
-    text(24,78,f"FINAL {data.get('approachMinutes',10)} MIN" if final else "NEXT LAUNCH",14,"#ffcc86" if final else PALE,True)
+    text(24,78,"LAUNCH STATUS" if focused(data) and not final else f"FINAL {data.get('approachMinutes',30)} MIN" if final else "NEXT LAUNCH",14,"#ffcc86" if final else PALE,True)
     if e:
         go = e["status"]=="Go" and not data["state"]
         screen.shape("rounded_rectangle",(141,67,203,89),radius=5,fill="#10423e" if go else "#173757")
-        text(172,78,e["status"].upper(),13,MINT if go else "#b9deff",True,"m")
+        text(172,78,("PENDING" if data["state"].startswith(("Awaiting","Launch unconfirmed")) else e["status"].upper()),13,MINT if go else "#b9deff",True,"m",56,10)
         home=(opts.get("lat",weather.HOME[0]),opts.get("lon",weather.HOME[1]))
         details,angle=weather.pad_info(home,e.get("coords"),opts.get("units","F"))
         if angle is not None:
@@ -188,9 +347,13 @@ def background(data,size):
                 return (cx+round(screen.scale*(forward*math.sin(a)+right*math.cos(a))),
                         cy+round(screen.scale*(-forward*math.cos(a)+right*math.sin(a))))
             screen.pen.polygon([point(10),point(-6,5),point(-3),point(-6,-5)],fill=screen.palette.get(MINT,MINT))
-        text(253 if angle is not None else 222,78,details,16,WHITE if e.get("coords") else PALE,True,limit=350)
-    text(24,114,e.get("name","Launch schedule"),35,WHITE,True,limit=575,minimum=22)
-    meta = "  ·  ".join(e[k] for k in ("rocket","facility","pad")) if e else "Kennedy Space Center  ·  Cape Canaveral SFS"
+        chance=e.get("probability")
+        text(253 if angle is not None else 222,78,details,16,WHITE if e.get("coords") else PALE,True,limit=212 if chance is not None else 350,minimum=11)
+        if chance is not None:
+            text(476,78,f"Launch probability {chance:g}%",14,MINT,True,limit=166,minimum=11)
+    room=499 if focused(data) and show and not data["state"] else 575
+    text(24,114,e.get("name","Launch schedule"),35,WHITE,True,limit=room,minimum=22)
+    meta = "  ·  ".join(filter(None,[e.get("provider") if focused(data) else None,e["rocket"],e["facility"],e["pad"]])) if e else "Kennedy Space Center  ·  Cape Canaveral SFS"
     if not e:
         meta="Checking selected launch sites" if not data.get("at") else "Selected launch sites"
     badges=data.get("badges",[])
@@ -199,10 +362,14 @@ def background(data,size):
         label=badges[0]+"   /   "
         text(24,145,label,16,"#ffcc86",True)
         offset=round(font(round(16*screen.scale),True).getlength(label)/screen.sx)
-    text(24+offset,145,meta,17,"#d1e0ef",limit=560-offset)
+    text(24+offset,145,meta,17,"#d1e0ef",limit=min(room,560)-offset)
+    if link:
+        webcast_box(screen,link)
+    if focused(data):
+        return mission_panel(screen,data,e)
     state = data["state"]
     if state:
-        text(24,201,state,40,MINT,True,limit=535)
+        text(24,201,"HOLD" if state=="On hold" else state,40,"#ffcc86" if state=="On hold" else MINT,True,limit=535)
     elif final:
         text(24,199,"T−",68,PALE,True)
         for x,unit in ((202,"MINUTES"),(394,"SECONDS")):
@@ -216,7 +383,7 @@ def background(data,size):
             if i<3:
                 for y in (188,207):
                     screen.shape("ellipse",(x+63,y,x+69,y+6),fill="#508197")
-    text(24,272,timing(e),17,WHITE,limit=598,minimum=12)
+    text(24,272,("HOLD may have cleared since the last check. Follow the live webcast for updates." if state=="On hold" else timing(e)),17,WHITE,limit=752 if state=="On hold" else 598,minimum=12)
     if compact and show:
         screen.shape("rectangle",(0,289,800,319),fill="#192c43")
         conditions=data.get("conditions","")
@@ -253,7 +420,10 @@ def background(data,size):
         y = header+16+step//2+step*i
         screen.shape("line",(24,y-step//2,776,y-step//2),fill="#263950")
         badge=badges[i+1] if i+1<len(badges) else ""
-        text(24,y,(badge+" · " if badge else "")+item["name"],17,"#ffcc86" if badge else WHITE,True,limit=335)
+        chance=item.get("probability")
+        if chance is not None:
+            text(24,y,f"{chance:g}%",15,MINT,True,limit=46,minimum=11)
+        text(78 if chance is not None else 24,y,(badge+" · " if badge else "")+item["name"],17,"#ffcc86" if badge else WHITE,True,limit=281 if chance is not None else 335)
         site = item["facility"].replace("Kennedy Space Center","KSC").replace("Cape Canaveral SFS","CCSFS")
         text(374,y,site+"  ·  "+item["pad"],16,PALE,limit=218)
         t = item["target"]
@@ -270,7 +440,10 @@ class Panel:
         now=data["now"]
         # A row, status, clock minute or displayed age change invalidates the static layer.
         final=approaching(data)
-        key=(size,final,{k:v for k,v in data.items() if k!="now"},int(now//60),
+        focus=focused(data)
+        left=math.ceil(data["rows"][0]["target"]-now) if final else 0
+        phase=2 if focus and left<=10 else 1 if focus and left<=60 else 0
+        key=(size,final,focus,phase,bool(focus and data["rows"][0]["target"]>now),{k:v for k,v in data.items() if k!="now"},int(now//60),
              tuple(age(now,data[k]) for k in ("at","wxAt") if data.get(k)))
         full=key!=self.key
         if full:
@@ -279,6 +452,15 @@ class Panel:
             self.previous=None
             self.key=key
         dirty=[]
+        if focus and data["state"]=="On hold":
+            layer=self.layer
+            delta=math.ceil(data["rows"][0]["target"]-now)
+            minutes,seconds=divmod(max(0,delta),60)
+            value=f"{minutes:02}:{seconds:02}" if delta>0 else "Confirming status"
+            rect=(*layer.xy(308,202),*layer.xy(645,274))
+            layer.image.paste(self.base.crop(rect),rect)
+            layer.text(315,235,value,56 if delta>0 else 30,WHITE,True,limit=318)
+            dirty.append(rect)
         if not data["state"]:
             remain=max(0,math.ceil(data["rows"][0]["target"]-now))
             values=(remain//86400,remain//3600%24,remain//60%60,remain%60)
@@ -289,6 +471,14 @@ class Panel:
                 if self.previous and value==self.previous[i]:
                     continue
                 x,radius=(202+i*192,78) if final else (67+i*132,56)
+                if focus:
+                    x,radius=226+i*211,94
+                    rect=(*layer.xy(x-radius,158),*layer.xy(x+radius,287))
+                    layer.image.paste(self.base.crop(rect),rect)
+                    layer.text(x,222,f"{value:02}",150 if phase==2 else 135,
+                               "#ffcc86" if phase else MINT,True,"m",radius*2-5)
+                    dirty.append(rect)
+                    continue
                 rect=(*layer.xy(x-radius,155 if final else 159),*layer.xy(x+radius,239 if final else 234))
                 layer.image.paste(self.base.crop(rect),rect)
                 layer.text(x,196 if final else 198,f"{value:02}",108 if final else 72,MINT,True,"m",radius*2-7)

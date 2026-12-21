@@ -80,18 +80,18 @@ class UpdateTests(unittest.TestCase):
 
     def test_request_budget(self):
         feed=self.board.launch
-        for _ in range(9):
+        for _ in range(11):
             feed.reserve(launches.URL)
         feed.reserve(settings.CATALOG)
         restarted=server.Board(self.root).launch
-        self.assertEqual(restarted.status()["limit"],10)
-        self.assertEqual(restarted.status()["calls"],10)
+        self.assertEqual(restarted.status()["limit"],12)
+        self.assertEqual(restarted.status()["calls"],12)
         with self.assertRaises(RuntimeError):
             restarted.reserve(launches.URL)
         self.assertGreater(restarted.status()["next"],3500)
 
     def test_poll_spacing(self):
-        for delay,interval in [(90000,1800),(86400,900),(600,900),(-10,900)]:
+        for delay,interval in [(90000,1800),(86400,900),(600,300),(-10,50)]:
             feed=self.board.launch
             feed.due=0
             def load(get):

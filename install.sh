@@ -21,7 +21,7 @@ fi
 test -c /dev/fb0 && test -r /sys/class/graphics/fb0/stride || { echo "Connect HDMI and enable fbdev"; exit 1; }
 df -h /
 apt-get update
-apt-get install --no-install-recommends python3 python3-pil fonts-liberation ca-certificates tzdata kbd
+apt-get install --no-install-recommends python3 python3-pil python3-qrcode fonts-liberation ca-certificates tzdata kbd
 if ! id launchlite >/dev/null 2>&1; then
   useradd --system --user-group --home-dir /var/lib/launch-lite --shell /usr/sbin/nologin launchlite
 fi

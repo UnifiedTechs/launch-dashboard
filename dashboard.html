@@ -20,7 +20,7 @@ h1{font-size:1.13em;letter-spacing:.055em;margin:0;flex:1}
 header:has(#source:empty) #clock{border:0;padding-left:0}
 #hero{padding:1em 1.5em;height:14.2em;overflow:hidden;background:#08162b url('/sky.png') right bottom/auto 100% no-repeat}
 .line{gap:.75em;height:1.4em}
-strong{font-size:.82em;letter-spacing:.095em;color:var(--soft)}
+#phase{max-width:55%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}strong{font-size:.82em;letter-spacing:.095em;color:var(--soft)}
 #badge{font-size:.78em;padding:.25em .7em;border-radius:.3em;color:#a6d8ff;background:#173757}
 #badge:empty,#direction:empty,[hidden]{display:none!important}
 #badge.go{color:var(--mint);background:#10423e}
@@ -98,6 +98,117 @@ body:not(.ready) main{filter:brightness(.08)}
 @media(max-aspect-ratio:5/4){
 .night #hero{background-image:linear-gradient(#08060400 5%,#080604 48%),url('/night-sky.png')}
 }
+
+#facts{display:none}
+.focus #also,.focus #weather{display:none}
+.focus #direction{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.focus #facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.72em;margin:0 1.45em}
+.focus article{padding:1em .8em;border:1px solid #39536c;background:#192c43;border-radius:.65em}
+.focus article>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.focus article b{margin:.7em 0;font-size:1.02em}
+.focus article strong{color:var(--mint)}
+.focus footer{grid-column:1/-1;display:flex;justify-content:space-between;color:var(--soft);font-size:.76em}
+.focus #timer em{max-width:76%;line-height:1.08}
+#timer.warn,#timer.hold em{color:#ffcc86}
+.night .focus article{border-color:#51331c;background:#191009}
+.night #timer.warn,.night #timer.hold em{color:#e6af61}
+@media(min-aspect-ratio:5/4){
+.focus #hero{height:17.2em}
+.focus #timer{height:8.45em;gap:1.2em}
+.focus #timer.final b{font-size:7.6em}
+.focus #timer.final small{display:none}
+.focus #timer.final i{margin:0}
+.focus #timer.last b{font-size:8.35em}
+.focus #timer.hold em{font-size:5em}
+.focus #window{max-width:96%}
+}
+@media(max-aspect-ratio:5/4){
+.focus #facts{grid-template-columns:1fr;margin:0 1em 1em}
+.focus #timer em{max-width:100%}
+.focus article b{margin:.4em 0}
+.focus #timer.last b{font-size:20vw}
+}
+#chance,.chance{color:var(--mint);font-weight:700;white-space:nowrap}
+#chance{font-size:.86em}
+#chance:empty{display:none}
+#direction{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stats{display:none}
+.focus #stats{display:block;color:var(--soft);font-size:.84em;text-align:right}
+.focus #timing{display:flex;justify-content:space-between;gap:.8em;align-items:baseline}
+.focus #window{font-size:.93em}
+.focus #facts{grid-template-columns:repeat(auto-fit,minmax(20%,1fr));gap:.52em}
+.focus article{padding:.67em .58em}
+.focus article b{margin:.35em 0;font-size:1em}
+.focus article small{font-size:.79em}
+#facts #payload{grid-column:1/-1;display:flex;gap:.8em;align-items:baseline;padding:0;background:none;border:0}
+#payload strong{flex:none}
+#payload p{line-height:1.19;font-size:.91em;margin:0;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@media(min-aspect-ratio:5/4){
+.focus #hero{height:16.7em}
+.focus #timer{height:8em}
+.focus #facts{min-height:8.2em}
+.focus footer{align-self:end}
+}
+@media(max-aspect-ratio:5/4){
+ #hero .line{flex-wrap:wrap;height:auto}
+ #chance{font-size:.82em}
+ .focus #timing,#facts #payload{display:block}
+ .focus #stats{text-align:left;margin-top:.5em}
+ .focus #facts{grid-template-columns:1fr 1fr}
+ .focus article>*{overflow-wrap:anywhere;white-space:normal}
+ #payload p{-webkit-line-clamp:5;margin-top:.35em}
+}
+#padBox{display:none}
+main.focus #hero,body.night main.focus #hero{background:none;position:relative}
+.focus #padBox{display:flex;flex-direction:column;justify-content:center;gap:.28em}
+#padBox b{margin:0;font-size:1.34em}
+#padBox #padNow{font-size:1.9em}
+#viewLabel{color:var(--soft);margin-top:.25em}
+#conditionText{color:var(--soft)}
+#outlook[data-label="Likely"]{color:var(--mint)}
+body:not(.night) #outlook[data-label="Maybe"]{color:#ffda64}
+body:not(.night) #outlook[data-label="Unlikely"]{color:#ff868d}
+.focus #facts{display:flex;flex-wrap:wrap;gap:.45em;min-height:0}
+#facts article{flex:1 1 0;min-width:0}
+#facts #payload,.focus footer{flex:0 0 100%}
+.focus #stats{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-aspect-ratio:5/4){
+ .focus #hero{height:16.34em}
+ .focus #padBox{position:absolute;right:1.5em;top:3.05em;width:29%;height:10.8em;padding:.6em .92em}
+ .focus #hero:has(#padBox:not([hidden])) :is(#mission,#meta){max-width:66%}
+ .focus #timer{height:7.9em;gap:1em}
+ .focus #timer.last b{font-size:8em}
+ .focus #window{min-width:0}
+ .focus #facts article{padding:.55em .69em}
+ .focus #facts #payload{padding:0}
+ .focus #facts article b{margin:.29em 0}
+}
+@media(max-aspect-ratio:5/4){
+ .focus #padBox{display:grid;grid-template-columns:1fr 1fr;gap:.3em}
+ .focus #padBox>*{grid-column:1}
+ .focus #padBox #viewLabel{grid-row:1;grid-column:2;margin:0}
+ .focus #padBox #outlook{grid-row:2;grid-column:2}
+ .focus #padBox #padNow{font-size:1.4em}
+ .focus #stats{white-space:normal}
+ .focus #facts article{flex-basis:44%}
+ .focus #facts #payload{flex-basis:100%}
+}
+@media(max-aspect-ratio:5/4){
+ .focus #hero :is(#mission,#meta){max-width:100%}
+ .focus #timer{margin:.95em 0}
+ .focus #facts article{padding:.58em}
+ .focus #facts #payload{padding:0}
+}
+#holdCounter{margin-left:auto;text-align:right;color:var(--soft)}
+#holdCounter strong{display:block;font-size:1.95em;color:var(--mint);letter-spacing:0;margin-top:.18em}
+#holdCounter small{font-size:.82em;letter-spacing:.02em}
+@media(max-aspect-ratio:5/4){#holdCounter{max-width:54%}#holdCounter strong{font-size:1.38em}}
+#watch{margin-left:auto;font-weight:bold;font-size:.83em;color:var(--mint);white-space:nowrap;padding:.3em .65em;border:1px solid currentColor;border-radius:.45em;background:#081426}
+.night #watch{background:#080604}
+main #hero:has(.hold) #window{max-width:100%;color:#ffcc86;font-weight:700;font-size:.92em}
+.night main #hero:has(.hold) #window{color:var(--mint)}
+#hero:has(.hold) #stats{display:none}
+@media(max-aspect-ratio:5/4){#watch{margin-left:0}}
 </style>
 <main>
 <header>
@@ -107,9 +218,10 @@ body:not(.ready) main{filter:brightness(.08)}
 <h1 id="title">Launch display</h1><span id="source"></span><b id="clock"></b>
 </header>
 <section id="hero">
-<div class="line"><strong id="phase">Next launch</strong><b id="badge"></b><span id="direction"></span></div>
+<div class="line"><strong id="phase">Next launch</strong><b id="badge"></b><span id="direction"></span><span id="chance"></span><a id="watch" hidden target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Watch webcast ↗</a></div>
 <h2 id="mission">Loading schedule</h2>
-<div id="meta"></div><div id="timer"></div><div id="window"></div>
+<div id="meta"></div><div id="timer"></div>
+<article id="padBox" hidden><strong id="conditionsLabel"></strong><b id="padNow"></b><span id="conditionText"></span><strong id="viewLabel">Viewing outlook</strong><b id="outlook"></b></article><div id="timing"><div id="window"></div><div id="stats"></div></div>
 </section>
 <section id="weather" hidden>
 <svg viewBox="0 0 48 48" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" fill="none" aria-hidden="true">
@@ -120,7 +232,14 @@ body:not(.ready) main{filter:brightness(.08)}
 </section>
 <section id="also"><div class="line"><strong>Also upcoming</strong><small id="zone"></small></div>
 <div id="rows"></div></section>
-</main>
+<section id="facts">
+<article id="booster"><strong id="boosterLabel"></strong><b id="flight"></b><small id="previous"></small></article>
+<article id="recovery"><strong>Recovery plan</strong><b id="landing"></b><small id="site"></small></article>
+
+<article><strong>Mission</strong><b id="kind"></b><small id="orbit"></small></article>
+<article hidden id="payload"><strong>Payload / mission</strong><p id="description"></p></article>
+<footer><span>Launch Library 2</span><a id="wxLink" href="https://open-meteo.com/" rel="noreferrer">Open-Meteo.com</a></footer>
+</section></main>
 <script>
 const el=id=>document.getElementById(id),put=(id,s)=>{el(id).textContent=s}
 let data,received,day,hour,zone,lastState,next,loading=false
@@ -149,6 +268,13 @@ function render(d){
   const flag=document.createElement('b');flag.textContent=d.badges[0]+' / ';el('meta').prepend(flag)
  }
  put('window',schedule(e))
+ el('watch').hidden=true
+ el('watch').removeAttribute('href')
+ if(e.webcast&&e.webcast.startsWith('https://')){
+  el('watch').href=e.webcast
+  el('watch').hidden=false
+ }
+ put('chance',e.probability==null?'':'Launch probability '+e.probability+'%')
  put('direction',d.direction||'')
  if(d.angle!=null){
   const arrow=document.createElement('span');arrow.id='needle';arrow.textContent='↑'
@@ -162,6 +288,11 @@ function render(d){
   }
   const flag=d.badges?.[index+1]
   if(flag){row.firstChild.className='flag';row.firstChild.prepend(flag+' · ')}
+  if(item.probability!=null){
+   const chance=document.createElement('span')
+   chance.className='chance';chance.textContent=item.probability+'%  '
+   chance.title='Launch probability';row.firstChild.prepend(chance)
+  }
   return row
  }))
  el('weather').hidden=!d.show_weather
@@ -175,39 +306,104 @@ function tick(){
  const remaining=Math.ceil((d.rows[0]?.target||0)-now)
  const offline=elapsed>65
  const scheduleStale=d.synced&&(d.state==='Stale schedule'||(d.expires&&now>=d.expires))
- const state=offline?'Display offline':scheduleStale?'Stale schedule':d.state||(remaining<=0?'Awaiting update':'')
+ const e=d.rows[0]||{}
+ const pending='Awaiting launch confirmation'
+ const expiredHold=d.state==='On hold'&&(d.at<e.target||now>=e.target+300)
+ const past=e.target&&remaining<=0&&!e.result&&(!d.state||d.state===pending||expiredHold)
+ const state=offline?'Display offline':scheduleStale?'Stale schedule':past?(now>=e.target+300?'Launch unconfirmed':pending):d.state
  put('source',scheduleStale&&d.at?'Stale · '+age(now,d.at):'')
  put('clock',d.synced?hour(now)+' '+zone(now):'—')
  put('wxAge',d.visibility&&d.wxAt&&d.synced?(d.wxOffline?'Cached ':'')+age(now,d.wxAt):'')
  const stale=d.wxExpires&&now>=d.wxExpires
- const final=!state&&remaining>0&&remaining<=60*(d.approachMinutes??10)
+ const final=!state&&remaining>0&&remaining<=60*(d.approachMinutes??30)
+ const focus=d.focus!==false&&d.approachMinutes>0&&(final||!!(e.target&&remaining<=60*d.approachMinutes&&now<e.target+300&&[pending,'On hold',e.result].includes(state)))
+ const last=focus&&final&&remaining<=10,warn=focus&&final&&remaining<=60
  const slot=Math.max(0,Math.min(2,Math.floor(now/60)-Math.floor(d.now/60)))
  const level=offline?Math.min(d.levels?.[slot]||25,25):
   final&&d.dayOnApproach?0:(d.levels?.[slot]||0)
  const switchToCurrent=d.padForecast&&remaining<=900
- const key=state+'|'+stale+'|'+final+'|'+level+'|'+switchToCurrent
+ const stages=e.boosters||[]
+ const key=[focus,last,warn].join('/')+state+'|'+stale+'|'+final+'|'+level+'|'+switchToCurrent
  if(lastState!==key){
   lastState=key
   document.body.classList.toggle('night',level>0)
   document.body.style.setProperty('--level',(level||100)+'%')
   document.body.classList.add('ready')
+  document.querySelector('main').classList.toggle('focus',focus)
+  el('timer').classList.toggle('last',last)
+  el('timer').classList.toggle('warn',warn)
+  el('timer').classList.toggle('hold',state==='On hold')
   el('timer').classList.toggle('final',final)
+  put('badge',state===pending||state==='Launch unconfirmed'?'Pending':e.status||'')
+  if(!focus&&e.name&&el('meta').dataset.focus){
+   delete el('meta').dataset.focus
+   put('meta',[(d.badges?.[0]?d.badges[0]+' / ':'')+e.rocket,e.facility,e.pad].join(' · '))
+  }
+  if(!focus)el('padBox').hidden=true
+  if(focus){
+   el('meta').dataset.focus='1'
+   put('meta',[e.provider,e.rocket,e.facility,e.pad].filter(Boolean).join(' · '))
+   const year=new Intl.DateTimeFormat('en-US',{timeZone:d.zone,year:'numeric'}).format(e.target*1000)
+   put('stats',[e.padLaunches==null?'':e.pad+' · '+e.padLaunches.toLocaleString('en-US')+(e.padLaunches===1?' launch':' launches'),
+                e.agencyYear?(e.provider||'Provider')+' attempt #'+e.agencyYear+' in '+year:''].filter(Boolean).join('  ·  '))
+   put('kind',e.missionType||e.provider||e.rocket)
+   put('orbit',e.orbit||'')
+   const wx=d.show_weather&&!state
+   const conditions=switchToCurrent?'Pad now · Pending':d.conditions||''
+   const parts=conditions.split(' · ')
+   el('padBox').hidden=!wx
+   for(const id of ['conditionsLabel','padNow','conditionText'])el(id).hidden=!d.weather
+   el('outlook').hidden=el('viewLabel').hidden=!d.visibility
+   put('conditionsLabel',parts.length>1?parts[0]:'Pad weather')
+   put('padNow',parts.length>1?parts[1]:conditions||'Pending')
+   put('conditionText',parts.slice(2).join(' · '))
+   const outlook=stale?'Stale':d.outlook[0]
+   put('outlook',outlook);el('outlook').dataset.label=outlook
+   const fields=k=>[...new Set(stages.map(s=>s[k]).filter(Boolean))].join(', ')
+   const name=fields('name'),previous=fields('previous'),landing=fields('landing')
+   el('booster').hidden=!name&&!previous
+   put('boosterLabel',stages.length>1?'Boosters':'Booster')
+   put('flight',name||'Previous flight')
+   put('previous',(name&&previous?'Last · ':'')+previous)
+   el('recovery').hidden=!landing
+   put('landing',landing);put('site',fields('site'))
+   el('payload').hidden=!e.payload
+   put('description',e.payload||'')
+   el('wxLink').hidden=!wx
+   for(const node of el('facts').querySelectorAll('b,small,p'))node.title=node.textContent
+  }
+  put('window',focus?[(state?'Scheduled ':'Target ')+hour(e.target),e.end>e.start&&e.start?'Window '+hour(e.start)+' – '+hour(e.end):''].filter(Boolean).join('  /  '):schedule(e))
+  
   el('phase').classList.toggle('final',final)
-  put('phase',final?'Final '+(d.approachMinutes??10)+' min':'Next launch')
+  put('phase',focus&&!final?'Launch status':final?'Final '+(d.approachMinutes??30)+' min':'Next launch')
   el('badge').className=d.rows[0]?.status==='Go'&&!state?'go':''
-  const message=document.createElement('em');message.textContent=state
+  const message=document.createElement('em');message.textContent=state==='On hold'?'HOLD':state
   if(state)el('timer').replaceChildren(message)
   else el('timer').innerHTML=['DAYS','HOURS','MINUTES','SECONDS'].slice(final?2:0).map(u=>'<div><b></b><small>'+u+'</small></div>').join('<i>:</i>')
   let [label,reason]=d.outlook
   const conditions=state?'':switchToCurrent&&d.conditions?'Pad now · Pending':d.conditions
   if(offline){label='Unavailable';reason='Waiting for the Pi'}
-  else if(d.visibility&&state==='Awaiting update'){label='Pending';reason='Waiting for a launch time'}
+  else if(d.visibility&&(state===pending||state==='Launch unconfirmed')){label='Pending';reason='Waiting for a launch time'}
   else if(d.visibility&&(state==='Stale schedule'||stale&&['Likely','Maybe','Unlikely'].includes(label))){label='Stale';reason='Waiting for an update'}
   put('place',conditions||[d.place,'Viewing outlook'].filter(Boolean).join(' / '))
   if(d.compact)put('place',[conditions,(offline||d.visibility||!conditions)&&reason].filter(Boolean).join(' · ')||'Pad weather unavailable')
   el('weather').className=label
   const b=document.createElement('b');b.textContent=label
   el('reason').replaceChildren(b,' · '+reason)
+ }
+ if(state==='On hold'){
+  if(focus){
+   let counter=el('holdCounter')
+   if(!counter){
+    counter=document.createElement('span');counter.id='holdCounter'
+    const caption=document.createElement('small'),value=document.createElement('strong')
+    counter.append(caption,value);el('timer').append(counter)
+   }
+   counter.firstChild.textContent=remaining>0?'Time to scheduled target':'Scheduled target passed'
+   counter.lastChild.textContent=remaining>0?[Math.floor(remaining/60),remaining%60].map(v=>String(v).padStart(2,'0')).join(':'):'Confirming status'
+  }
+  put('window','HOLD may have cleared since the last check. Follow the live webcast for updates.')
+  if(d.at)put('source','Last checked '+hour(d.at))
  }
  if(state)return
  const values=[Math.floor(remaining/86400),Math.floor(remaining/3600)%24,Math.floor(remaining/60)%60,remaining%60]

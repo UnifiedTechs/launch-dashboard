@@ -24,7 +24,7 @@ ZONES = sorted(z for z in available_timezones() if not z.startswith(("posix/","r
 DEFAULT = dict(title="Space Coast Launches", sites="12,27", zone="America/New_York",
                weather=True, visibility=True, place="South Vero Beach", lat=27.61, lon=-80.43,
                units="F",hour24=False,range_km=OUTLOOK_KM,dashboard=True,port=80,days=7,
-               approach=True,minutes=10,night=True,nightStart="22:00",nightEnd="07:00",
+               approach=True,focus=True,minutes=30,night=True,nightStart="22:00",nightEnd="07:00",
                brightness=80,dayOnApproach=False)
 NIGHT_KEYS=("night","nightStart","nightEnd","brightness","dayOnApproach")
 CATALOG = "https://ll.thespacedevs.com/2.3.0/locations/"
@@ -69,10 +69,13 @@ def clean(options, choices):
         raise ValueError("Forecast must span 4 to 16 days")
     result["days"]=days
     enabled=options.get("approach",True)
-    minutes=options.get("minutes",10)
+    minutes=options.get("minutes",30)
     if type(enabled)!=bool or type(minutes)!=int or not 1<=minutes<=60:
         raise ValueError("Choose a countdown start from 1 to 60 whole minutes.")
-    result.update(approach=enabled,minutes=minutes)
+    focus=options.get("focus",True)
+    if type(focus)!=bool:
+        raise ValueError("Invalid full-screen setting.")
+    result.update(approach=enabled,minutes=minutes,focus=focus)
     for key in NIGHT_KEYS:
         result[key]=options.get(key,DEFAULT[key])
     if any(type(result[k])!=bool for k in ("night","dayOnApproach")):
@@ -342,7 +345,7 @@ class Settings:
                 data.setdefault("port",self.options["port"])
                 data.setdefault("dashboard",self.options["dashboard"])
                 data.setdefault("days",self.options["days"])
-                for key in ("approach","minutes",*NIGHT_KEYS):
+                for key in ("approach","focus","minutes",*NIGHT_KEYS):
                     data.setdefault(key,self.options[key])
                 options=clean(data,self.catalog["items"])
                 next_http=self.listener.prepare(options["port"]) if self.listener else None
